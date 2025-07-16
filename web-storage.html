@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HTML Web Storage API</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .container { max-width: 900px; margin: 0 auto; }
+        .info-box { background: #e7f3ff; padding: 15px; margin: 10px 0; border-radius: 5px; }
+        .demo-section { margin: 30px 0; padding: 20px; border: 1px solid #ddd; border-radius: 5px; }
+        .storage-item { background: #f9f9f9; padding: 10px; margin: 5px 0; border-radius: 3px; border-left: 4px solid #007cba; }
+        .error { background: #ffe7e7; color: #d00; padding: 10px; border-radius: 3px; }
+        .success { background: #e7ffe7; color: #080; padding: 10px; border-radius: 3px; }
+        
+        input, textarea, select {
+            padding: 8px;
+            margin: 5px;
+            border: 1px solid #ddd;
+            border-radius: 3px;
+            font-family: inherit;
+        }
+        
+        button {
+            padding: 10px 15px;
+            margin: 5px;
+            cursor: pointer;
+            background: #007cba;
+            color: white;
+            border: none;
+            border-radius: 3px;
+        }
+        
+        button:hover { background: #005a87; }
+        
+        .button-group { margin: 10px 0; }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 10px 0;
+        }
+        
+        th, td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: left;
+        }
+        
+        th { background: #f2f2f2; }
+        
+        .quota-info {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>HTML Web Storage API Demo</h1>
+        
+        <!-- Information about Web Storage API -->
+        <div class="info-box">
+            <h3>About HTML Web Storage API</h3>
+            <p>Web Storage provides two mechanisms for storing data locally:</p>
+            <ul>
+                <li><strong>localStorage:</strong> Stores data with no expiration time (persists until manually cleared)</li>
+                <li><strong>sessionStorage:</strong> Stores data for the duration of the page session (cleared when tab closes)</li>
+            </ul>
+            <p><strong>Key Methods:</strong> setItem(), getItem(), removeItem(), clear(), key()</p>
+            <p><strong>Storage Event:</strong> Fired when storage area changes (only in other tabs/windows)</p>
+        </div>
+
+        <!-- Storage Quota Information -->
+        <div class="quota-info">
+            <h4>Storage Quota Information</h4>
+            <div id="quotaInfo">Checking storage quota...</div>
+        </div>
+
+        <!-- Demo 1: localStorage -->
+        <div class="demo-section">
+            <h2>Demo 1: localStorage (Persistent Storage)</h2>
+            <p>Data stored in localStorage persists until manually cleared or browser data is deleted.</p>
+            
+            <div class="button-group">
+                <input type="text" id="localKey" placeholder="Enter key" value="username">
+                <input type="text" id="localValue" placeholder="Enter value" value="JohnDoe">
+                <button onclick="setLocalStorage()">Set Item</button>
+                <button onclick="getLocalStorage()">Get Item</button>
+                <button onclick="removeLocalStorage()">Remove Item</button>
+            </div>
+            
+            <div class="button-group">
+                <button onclick="displayAllLocalStorage()">Show All Items</button>
+                <button onclick="clearLocalStorage()">Clear All</button>
+                <button onclick="exportLocalStorage()">Export Data</button>
+                <button onclick="importLocalStorage()">Import Data</button>
+            </div>
+            
+            <div id="localStorageResults"></div>
+        </div>
+
+        <!-- Demo 2: sessionStorage -->
+        <div class="demo-section">
+            <h2>Demo 2: sessionStorage (Session Storage)</h2>
+            <p>Data stored in sessionStorage is cleared when the browser tab is closed.</p>
+            
+            <div class="button-group">
+                <input type="text" id="sessionKey" placeholder="Enter key" value="currentPage">
+                <input type="text" id="sessionValue" placeholder="Enter value" value="HomePage">
+                <button onclick="setSessionStorage()">Set Item</button>
+                <button onclick="getSessionStorage()">Get Item</button>
+                <button onclick="removeSessionStorage()">Remove Item</button>
+            </div>
+            
+            <div class="button-group">
+                <button onclick="displayAllSessionStorage()">Show All Items</button>
+                <button onclick="clearSessionStorage()">Clear All</button>
+            </div>
+            
+            <div id="sessionStorageResults"></div>
+        </div>
+
+        <!-- Demo 3: Complex Data Storage -->
+        <div class="demo-section">
+            <h2>Demo 3: Storing Complex Data (Objects and Arrays)</h2>
+            <p>Web Storage only stores strings, so objects must be serialized using JSON.</p>
+            
+            <div class="button-group">
+                <input type="text" id="userName" placeholder="Name" value="John Doe">
+                <input type="email" id="userEmail" placeholder="Email" value="john@example.com">
+                <input type="number" id="userAge" placeholder="Age" value="30">
+                <select id="userRole">
+                    <option value="user">User</option>
+                    <option value="admin">Admin</option>
+                    <option value="moderator">Moderator</option>
+                </select>
+                <button onclick="saveUserProfile()">Save Profile</button>
+                <button onclick="loadUserProfile()">Load Profile</button>
+            </div>
+            
+            <div class="button-group">
+                <button onclick="addToHistory()">Add to History</button>
+                <button onclick="showHistory()">Show History</button>
+                <button onclick="clearHistory()">Clear History</button>
+            </div>
+            
+            <div id="complexDataResults"></div>
+        </div>
+
+        <!-- Demo 4: Storage Event Listener -->
+        <div class="demo-section">
+            <h2>Demo 4: Storage Event Monitoring</h2>
+            <p>Storage events are fired when storage changes in other tabs/windows. Open this page in another tab to test.</p>
+            
+            <div class="button-group">
+                <input type="text" id="eventKey" placeholder="Key" value="sharedData">
+                <input type="text" id="eventValue" placeholder="Value" value="Hello from another tab!">
+                <button onclick="setSharedData()">Set Shared Data</button>
+                <button onclick="clearSharedData()">Clear Shared Data</button>
+            </div>
+            
+            <div id="storageEvents">
+                <h4>Storage Events Log:</h4>
+                <div id="eventLog"></div>
+            </div>
+        </div>
+
+        <!-- Demo 5: Storage Comparison -->
+        <div class="demo-section">
+            <h2>Demo 5: Storage Comparison & Best Practices</h2>
+            
+            <table>
+                <thead>
+                    <tr>
+                        <th>Feature</th>
+                        <th>localStorage</th>
+                        <th>sessionStorage</th>
+                        <th>Cookies</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Storage Limit</td>
+                        <td>~5-10MB</td>
+                        <td>~5-10MB</td>
+                        <td>~4KB</td>
+                    </tr>
+                    <tr>
+                        <td>Persistence</td>
+                        <td>Until manually cleared</td>
+                        <td>Until tab closes</td>
+                        <td>Until expiration</td>
+                    </tr>
+                    <tr>
+                        <td>Sent to Server</td>
+                        <td>No</td>
+                        <td>No</td>
+                        <td>Yes (with every request)</td>
+                    </tr>
+                    <tr>
+                        <td>Accessibility</td>
+                        <td>Same origin</td>
+                        <td>Same tab/window</td>
+                        <td>Same origin</td>
+                    </tr>
+                </tbody>
+            </table>
+            
+            <div class="info-box">
+                <h4>Best Practices:</h4>
+                <ul>
+                    <li>Always check if storage is available before using</li>
+                    <li>Handle storage quota exceeded errors</li>
+                    <li>Use try-catch blocks for storage operations</li>
+                    <li>Don't store sensitive information in Web Storage</li>
+                    <li>Use JSON.stringify/parse for complex data</li>
+                    <li>Consider data expiration for localStorage</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Check if Web Storage is supported
+        function isStorageSupported(type) {
+            try {
+                const storage = window[type];
+                const test = '__storage_test__';
+                storage.setItem(test, test);
+                storage.removeItem(test);
+                return true;
+            } catch (e) {
+                return false;
+            }
+        }
+
+        // Display storage quota information
+        async function checkStorageQuota() {
+            const quotaDiv = document.getElementById('quotaInfo');
+            
+            if ('storage' in navigator && 'estimate' in navigator.storage) {
+                try {
+                    const estimate = await navigator.storage.estimate();
+                    const used = estimate.usage || 0;
+                    const quota = estimate.quota || 0;
+                    const usedMB = (used / 1024 / 1024).toFixed(2);
+                    const quotaMB = (quota / 1024 / 1024).toFixed(2);
+                    const percentage = quota > 0 ? ((used / quota) * 100).toFixed(2) : 0;
+                    
+                    quotaDiv.innerHTML = `
+                        <strong>Storage Usage:</strong> ${usedMB} MB / ${quotaMB} MB (${percentage}%)<br>
+                        <strong>Available:</strong> ${(quotaMB - usedMB).toFixed(2)} MB
+                    `;
+                } catch (error) {
+                    quotaDiv.innerHTML = 'Storage quota information not available';
+                }
+            } else {
+                quotaDiv.innerHTML = 'Storage quota API not supported';
+            }
+        }
+
+        // Demo 1: localStorage Functions
+        
+        function setLocalStorage() {
+            if (!isStorageSupported('localStorage')) {
+                showMessage('localStorageResults', 'localStorage is not supported', 'error');
+                return;
+            }
+            
+            const key = document.getElementById('localKey').value;
+            const value = document.getElementById('localValue').value;
+            
+            if (!key || !value) {
+                showMessage('localStorageResults', 'Please enter both key and value', 'error');
+                return;
+            }
+            
+            try {
+                localStorage.setItem(key, value);
+                showMessage('localStorageResults', `Stored: ${key} = ${value}`, 'success');
+            } catch (error) {
+                showMessage('localStorageResults', `Error: ${error.message}`, 'error');
+            }
+        }
+
+        function getLocalStorage() {
+            const key = document.getElementById('localKey').value;
+            
+            if (!key) {
+                showMessage('localStorageResults', 'Please enter a key', 'error');
+                return;
+            }
+            
+            const value = localStorage.getItem(key);
+            if (value !== null) {
+                showMessage('localStorageResults', `Retrieved: ${key} = ${value}`, 'success');
+            } else {
+                showMessage('localStorageResults', `Key "${key}" not found`, 'error');
+            }
+        }
+
+        function removeLocalStorage() {
+            const key = document.getElementById('localKey').value;
+            
+            if (!key) {
+                showMessage('localStorageResults', 'Please enter a key', 'error');
+                return;
+            }
+            
+            localStorage.removeItem(key);
+            showMessage('localStorageResults', `Removed key: ${key}`, 'success');
+        }
+
+        function displayAllLocalStorage() {
+            const results = document.getElementById('localStorageResults');
+            
+            if (localStorage.length === 0) {
+                results.innerHTML = '<div class="error">localStorage is empty</div>';
+                return;
+            }
+            
+            let html = '<h4>All localStorage Items:</h4>';
+            for (let i = 0; i < localStorage.length; i++) {
+                const key = localStorage.key(i);
+                const value = localStorage.getItem(key);
+                html += `<div class="storage-item"><strong>${key}:</strong> ${value}</div>`;
+            }
+            
+            results.innerHTML = html;
+        }
+
+        function clearLocalStorage() {
+            localStorage.clear();
+            showMessage('localStorageResults', 'All localStorage items cleared', 'success');
+        }
+
+        function exportLocalStorage() {
+            const data = {};
+            for (let i = 0; i < localStorage.length; i++) {
+                const key = localStorage.key(i);
+                data[key] = localStorage.getItem(key);
+            }
+            
+            const jsonData = JSON.stringify(data, null, 2);
+            const blob = new Blob([jsonData], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'localStorage_backup.json';
+            a.click();
+            
+            URL.revokeObjectURL(url);
+            showMessage('localStorageResults', 'localStorage data exported', 'success');
+        }
+
+        function importLocalStorage() {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = '.json';
+            
+            input.onchange = function(e) {
+                const file = e.target.files[0];
+                if (!file) return;
+                
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    try {
+                        const data = JSON.parse(e.target.result);
+                        
+                        for (const [key, value] of Object.entries(data)) {
+                            localStorage.setItem(key, value);
+                        }
+                        
+                        showMessage('localStorageResults', 'localStorage data imported successfully', 'success');
+                    } catch (error) {
+                        showMessage('localStorageResults', `Import error: ${error.message}`, 'error');
+                    }
+                };
+                reader.readAsText(file);
+            };
+            
+            input.click();
+        }
+
+        // Demo 2: sessionStorage Functions
+        
+        function setSessionStorage() {
+            if (!isStorageSupported('sessionStorage')) {
+                showMessage('sessionStorageResults', 'sessionStorage is not supported', 'error');
+                return;
+            }
+            
+            const key = document.getElementById('sessionKey').value;
+            const value = document.getElementById('sessionValue').value;
+            
+            if (!key || !value) {
+                showMessage('sessionStorageResults', 'Please enter both key and value', 'error');
+                return;
+            }
+            
+            try {
+                sessionStorage.setItem(key, value);
+                showMessage('sessionStorageResults', `Stored: ${key} = ${value}`, 'success');
+            } catch (error) {
+                showMessage('sessionStorageResults', `Error: ${error.message}`, 'error');
+            }
+        }
+
+        function getSessionStorage() {
+            const key = document.getElementById('sessionKey').value;
+            
+            if (!key) {
+                showMessage('sessionStorageResults', 'Please enter a key', 'error');
+                return;
+            }
+            
+            const value = sessionStorage.getItem(key);
+            if (value !== null) {
+                showMessage('sessionStorageResults', `Retrieved: ${key} = ${value}`, 'success');
+            } else {
+                showMessage('sessionStorageResults', `Key "${key}" not found`, 'error');
+            }
+        }
+
+        function removeSessionStorage() {
+            const key = document.getElementById('sessionKey').value;
+            
+            if (!key) {
+                showMessage('sessionStorageResults', 'Please enter a key', 'error');
+                return;
+            }
+            
+            sessionStorage.removeItem(key);
+            showMessage('sessionStorageResults', `Removed key: ${key}`, 'success');
+        }
+
+        function displayAllSessionStorage() {
+            const results = document.getElementById('sessionStorageResults');
+            
+            if (sessionStorage.length === 0) {
+                results.innerHTML = '<div class="error">sessionStorage is empty</div>';
+                return;
+            }
+            
+            let html = '<h4>All sessionStorage Items:</h4>';
+            for (let i = 0; i < sessionStorage.length; i++) {
+                const key = sessionStorage.key(i);
+                const value = sessionStorage.getItem(key);
+                html += `<div class="storage-item"><strong>${key}:</strong> ${value}</div>`;
+            }
+            
+            results.innerHTML = html;
+        }
+
+        function clearSessionStorage() {
+            sessionStorage.clear();
+            showMessage('sessionStorageResults', 'All sessionStorage items cleared', 'success');
+        }
+
+        // Demo 3: Complex Data Functions
+        
+        function saveUserProfile() {
+            const profile = {
+                name: document.getElementById('userName').value,
+                email: document.getElementById('userEmail').value,
+                age: parseInt(document.getElementById('userAge').value),
+                role: document.getElementById('userRole').value,
+                createdAt: new Date().toISOString()
+            };
+            
+            try {
+                localStorage.setItem('userProfile', JSON.stringify(profile));
+                showMessage('complexDataResults', 'User profile saved successfully', 'success');
+            } catch (error) {
+                showMessage('complexDataResults', `Error saving profile: ${error.message}`, 'error');
+            }
+        }
+
+        function loadUserProfile() {
+            try {
+                const profileData = localStorage.getItem('userProfile');
+                
+                if (!profileData) {
+                    showMessage('complexDataResults', 'No user profile found', 'error');
+                    return;
+                }
+                
+                const profile = JSON.parse(profileData);
+                
+                // Populate form fields
+                document.getElementById('userName').value = profile.name || '';
+                document.getElementById('userEmail').value = profile.email || '';
+                document.getElementById('userAge').value = profile.age || '';
+                document.getElementById('userRole').value = profile.role || 'user';
+                
+                const html = `
+                    <div class="success">
+                        <h4>User Profile Loaded:</h4>
+                        <p><strong>Name:</strong> ${profile.name}</p>
+                        <p><strong>Email:</strong> ${profile.email}</p>
+                        <p><strong>Age:</strong> ${profile.age}</p>
+                        <p><strong>Role:</strong> ${profile.role}</p>
+                        <p><strong>Created:</strong> ${new Date(profile.createdAt).toLocaleString()}</p>
+                    </div>
+                `;
+                
+                document.getElementById('complexDataResults').innerHTML = html;
+            } catch (error) {
+                showMessage('complexDataResults', `Error loading profile: ${error.message}`, 'error');
+            }
+        }
+
+        function addToHistory() {
+            const currentPage = `Page visited at ${new Date().toLocaleString()}`;
+            
+            try {
+                let history = JSON.parse(localStorage.getItem('pageHistory') || '[]');
+                history.push(currentPage);
+                
+                // Keep only last 10 entries
+                if (history.length > 10) {
+                    history = history.slice(-10);
+                }
+                
+                localStorage.setItem('pageHistory', JSON.stringify(history));
+                showMessage('complexDataResults', 'Added to history', 'success');
+            } catch (error) {
+                showMessage('complexDataResults', `Error adding to history: ${error.message}`, 'error');
+            }
+        }
+
+        function showHistory() {
+            try {
+                const history = JSON.parse(localStorage.getItem('pageHistory') || '[]');
+                
+                if (history.length === 0) {
+                    showMessage('complexDataResults', 'No history found', 'error');
+                    return;
+                }
+                
+                let html = '<h4>Page History:</h4>';
+                history.forEach((entry, index) => {
+                    html += `<div class="storage-item">${index + 1}. ${entry}</div>`;
+                });
+                
+                document.getElementById('complexDataResults').innerHTML = html;
+            } catch (error) {
+                showMessage('complexDataResults', `Error loading history: ${error.message}`, 'error');
+            }
+        }
+
+        function clearHistory() {
+            localStorage.removeItem('pageHistory');
+            showMessage('complexDataResults', 'History cleared', 'success');
+        }
+
+        // Demo 4: Storage Event Functions
+        
+        function setSharedData() {
+            const key = document.getElementById('eventKey').value;
+            const value = document.getElementById('eventValue').value;
+            
+            if (!key || !value) {
+                addEventLog('Please enter both key and value', 'error');
+                return;
+            }
+            
+            localStorage.setItem(key, value);
+            addEventLog(`Set ${key} = ${value}`, 'success');
+        }
+
+        function clearSharedData() {
+            const key = document.getElementById('eventKey').value;
+            
+            if (!key) {
+                addEventLog('Please enter a key', 'error');
+                return;
+            }
+            
+            localStorage.removeItem(key);
+            addEventLog(`Removed ${key}`, 'success');
+        }
+
+        function addEventLog(message, type = 'info') {
+            const eventLog = document.getElementById('eventLog');
+            const timestamp = new Date().toLocaleTimeString();
+            const className = type === 'error' ? 'error' : type === 'success' ? 'success' : 'storage-item';
+            
+            const logEntry = document.createElement('div');
+            logEntry.className = className;
+            logEntry.innerHTML = `<strong>[${timestamp}]</strong> ${message}`;
+            
+            eventLog.appendChild(logEntry);
+            eventLog.scrollTop = eventLog.scrollHeight;
+        }
+
+        // Storage event listener (fires when storage changes in other tabs)
+        window.addEventListener('storage', function(e) {
+            if (e.storageArea === localStorage) {
+                const message = `Storage changed - Key: ${e.key}, Old: ${e.oldValue}, New: ${e.newValue}`;
+                addEventLog(message, 'info');
+            }
+        });
+
+        // Helper function to show messages
+        function showMessage(elementId, message, type) {
+            const element = document.getElementById(elementId);
+            const className = type === 'error' ? 'error' : 'success';
+            element.innerHTML = `<div class="${className}">${message}</div>`;
+        }
+
+        // Initialize page
+        window.onload = function() {
+            // Check storage support
+            if (!isStorageSupported('localStorage')) {
+                console.warn('localStorage is not supported');
+            }
+            
+            if (!isStorageSupported('sessionStorage')) {
+                console.warn('sessionStorage is not supported');
+            }
+            
+            // Check storage quota
+            checkStorageQuota();
+            
+            // Initialize event log
+            addEventLog('Storage event monitoring started. Open this page in another tab to test cross-tab communication.', 'info');
+            
+            console.log('Web Storage API demo loaded successfully!');
+        };
+    </script>
+</body>
+</html>

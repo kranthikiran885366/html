@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HTML Server-Sent Events (SSE)</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .container { max-width: 900px; margin: 0 auto; }
+        .info-box { background: #e7f3ff; padding: 15px; margin: 10px 0; border-radius: 5px; }
+        .demo-section { margin: 30px 0; padding: 20px; border: 1px solid #ddd; border-radius: 5px; }
+        .event-log { background: #f8f9fa; border: 1px solid #dee2e6; border-radius: 5px; padding: 15px; max-height: 300px; overflow-y: auto; margin: 10px 0; }
+        .event-entry { margin: 5px 0; padding: 8px; border-radius: 3px; font-family: monospace; font-size: 12px; }
+        .event-data { background: #e7ffe7; border-left: 4px solid #4CAF50; }
+        .event-error { background: #ffe7e7; border-left: 4px solid #f44336; }
+        .event-info { background: #fff3cd; border-left: 4px solid #ffc107; }
+        .event-connection { background: #e7f3ff; border-left: 4px solid #007cba; }
+        
+        .status-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+        
+        .status-connected { background: #4CAF50; }
+        .status-connecting { background: #ffc107; }
+        .status-disconnected { background: #f44336; }
+        
+        button {
+            padding: 10px 15px;
+            margin: 5px;
+            cursor: pointer;
+            background: #007cba;
+            color: white;
+            border: none;
+            border-radius: 3px;
+        }
+        
+        button:hover { background: #005a87; }
+        button:disabled { background: #ccc; cursor: not-allowed; }
+        
+        input, select {
+            padding: 8px;
+            margin: 5px;
+            border: 1px solid #ddd;
+            border-radius: 3px;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 15px 0;
+        }
+        
+        .stat-card {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            border: 1px solid #dee2e6;
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #007cba;
+        }
+        
+        .stat-label {
+            font-size: 12px;
+            color: #666;
+            margin-top: 5px;
+        }
+        
+        .warning-box {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 15px 0;
+        }
+        
+        .code-example {
+            background: #f5f5f5;
+            padding: 15px;
+            border-radius: 5px;
+            font-family: monospace;
+            font-size: 12px;
+            overflow-x: auto;
+            margin: 10px 0;
+        }
+        
+        .message-types {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 10px;
+            margin: 10px 0;
+        }
+        
+        .message-type {
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 3px;
+            text-align: center;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        
+        .message-type:hover {
+            background: #f0f0f0;
+        }
+        
+        .message-type.active {
+            background: #007cba;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>HTML Server-Sent Events (SSE) Demo</h1>
+        
+        <!-- Information about SSE -->
+        <div class="info-box">
+            <h3>About Server-Sent Events (SSE)</h3>
+            <p>Server-Sent Events allow a web page to receive automatic updates from a server via HTTP connection.</p>
+            <ul>
+                <li><strong>One-way communication:</strong> Server to client only</li>
+                <li><strong>Automatic reconnection:</strong> Built-in reconnection on connection loss</li>
+                <li><strong>Event types:</strong> Support for custom event types</li>
+                <li><strong>Text-based:</strong> Uses simple text format over HTTP</li>
+            </ul>
+            <p><strong>Use cases:</strong> Live feeds, notifications, real-time updates, chat applications, monitoring dashboards</p>
+        </div>
+
+        <!-- Browser Support and Warning -->
+        <div class="warning-box">
+            <h4>⚠️ Important Note</h4>
+            <p>This demo simulates Server-Sent Events using JavaScript timers since we don't have a real server. 
+            In a real application, you would connect to an actual SSE endpoint that sends properly formatted events.</p>
+            <p><strong>Real SSE URL format:</strong> <code>const eventSource = new EventSource('/api/events');</code></p>
+        </div>
+
+        <!-- Demo 1: Basic SSE Connection -->
+        <div class="demo-section">
+            <h2>Demo 1: Basic SSE Connection</h2>
+            <p>Simulate connecting to a Server-Sent Events stream with automatic updates.</p>
+            
+            <div>
+                <span class="status-indicator" id="connectionStatus"></span>
+                <span id="connectionStatusText">Disconnected</span>
+                <span style="margin-left: 20px;">Uptime: <span id="uptime">00:00:00</span></span>
+            </div>
+            
+            <div style="margin: 15px 0;">
+                <button onclick="connectSSE()">Connect to SSE Stream</button>
+                <button onclick="disconnectSSE()">Disconnect</button>
+                <button onclick="clearEventLog()">Clear Log</button>
+            </div>
+            
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-value" id="totalEvents">0</div>
+                    <div class="stat-label">Total Events</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="eventsPerMinute">0</div>
+                    <div class="stat-label">Events/Minute</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="lastEventTime">Never</div>
+                    <div class="stat-label">Last Event</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="reconnectCount">0</div>
+                    <div class="stat-label">Reconnections</div>
+                </div>
+            </div>
+            
+            <div class="event-log" id="basicEventLog"></div>
+        </div>
+
+        <!-- Demo 2: Custom Event Types -->
+        <div class="demo-section">
+            <h2>Demo 2: Custom Event Types</h2>
+            <p>Demonstrate different types of SSE events with custom event handlers.</p>
+            
+            <div>
+                <label>Select event types to receive:</label>
+                <div class="message-types">
+                    <div class="message-type active" data-type="news" onclick="toggleEventType(this)">News Updates</div>
+                    <div class="message-type active" data-type="weather" onclick="toggleEventType(this)">Weather</div>
+                    <div class="message-type active" data-type="stock" onclick="toggleEventType(this)">Stock Prices</div>
+                    <div class="message-type active" data-type="system" onclick="toggleEventType(this)">System Status</div>
+                </div>
+            </div>
+            
+            <div style="margin: 15px 0;">
+                <button onclick="startCustomEvents()">Start Custom Events</button>
+                <button onclick="stopCustomEvents()">Stop Events</button>
+                <button onclick="clearCustomEventLog()">Clear Log</button>
+            </div>
+            
+            <div class="event-log" id="customEventLog"></div>
+        </div>
+
+        <!-- Demo 3: Real-time Data Simulation -->
+        <div class="demo-section">
+            <h2>Demo 3: Real-time Data Dashboard</h2>
+            <p>Simulate a real-time dashboard receiving various types of data updates.</p>
+            
+            <div style="margin: 15px 0;">
+                <label>Update Frequency: </label>
+                <select id="updateFrequency">
+                    <option value="1000">Every 1 second</option>
+                    <option value="2000" selected>Every 2 seconds</option>
+                    <option value="5000">Every 5 seconds</option>
+                    <option value="10000">Every 10 seconds</option>
+                </select>
+                <button onclick="startDashboard()">Start Dashboard</button>
+                <button onclick="stopDashboard()">Stop Dashboard</button>
+            </div>
+            
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-value" id="cpuUsage">0%</div>
+                    <div class="stat-label">CPU Usage</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="memoryUsage">0%</div>
+                    <div class="stat-label">Memory Usage</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="activeUsers">0</div>
+                    <div class="stat-label">Active Users</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="requestsPerSec">0</div>
+                    <div class="stat-label">Requests/Sec</div>
+                </div>
+            </div>
+            
+            <div class="event-log" id="dashboardLog"></div>
+        </div>
+
+        <!-- Demo 4: Error Handling and Reconnection -->
+        <div class="demo-section">
+            <h2>Demo 4: Error Handling & Reconnection</h2>
+            <p>Demonstrate SSE error handling, automatic reconnection, and connection management.</p>
+            
+            <div style="margin: 15px 0;">
+                <button onclick="startReliableConnection()">Start Reliable Connection</button>
+                <button onclick="simulateConnectionError()">Simulate Error</button>
+                <button onclick="simulateServerRestart()">Simulate Server Restart</button>
+                <button onclick="stopReliableConnection()">Stop Connection</button>
+            </div>
+            
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-value" id="connectionAttempts">0</div>
+                    <div class="stat-label">Connection Attempts</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="successfulConnections">0</div>
+                    <div class="stat-label">Successful Connections</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="errorCount">0</div>
+                    <div class="stat-label">Errors</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="avgReconnectTime">0ms</div>
+                    <div class="stat-label">Avg Reconnect Time</div>
+                </div>
+            </div>
+            
+            <div class="event-log" id="reliableEventLog"></div>
+        </div>
+
+        <!-- SSE Code Examples -->
+        <div class="demo-section">
+            <h2>SSE Implementation Examples</h2>
+            
+            <h4>Client-side JavaScript:</h4>
+            <div class="code-example">
+// Basic SSE connection
+const eventSource = new EventSource('/api/events');
+
+// Handle incoming messages
+eventSource.onmessage = function(event) {
+    const data = JSON.parse(event.data);
+    console.log('Received:', data);
+};
+
+// Handle custom event types
+eventSource.addEventListener('news', function(event) {
+    const newsData = JSON.parse(event.data);
+    updateNewsSection(newsData);
+});
+
+// Handle connection events
+eventSource.onopen = function(event) {
+    console.log('SSE connection opened');
+};
+
+eventSource.onerror = function(event) {
+    console.log('SSE connection error:', event);
+};
+
+// Close connection
+eventSource.close();
+            </div>
+            
+            <h4>Server-side Response Format (Node.js example):</h4>
+            <div class="code-example">
+// Express.js SSE endpoint
+app.get('/api/events', (req, res) => {
+    res.writeHead(200, {
+        'Content-Type': 'text/event-stream',
+        'Cache-Control': 'no-cache',
+        'Connection': 'keep-alive',
+        'Access-Control-Allow-Origin': '*'
+    });
+
+    // Send data event
+    res.write(`data: ${JSON.stringify({message: 'Hello'})}\n\n`);
+
+    // Send custom event
+    res.write(`event: news\n`);
+    res.write(`data: ${JSON.stringify({title: 'Breaking News'})}\n\n`);
+
+    // Send event with ID (for reconnection)
+    res.write(`id: 123\n`);
+    res.write(`data: ${JSON.stringify({update: 'Status'})}\n\n`);
+});
+            </div>
+            
+            <h4>SSE Event Format:</h4>
+            <div class="code-example">
+// Basic message
+data: Hello World
+
+// JSON data
+data: {"message": "Hello", "timestamp": 1234567890}
+
+// Custom event type
+event: notification
+data: {"type": "alert", "message": "System update"}
+
+// Event with ID (for reconnection)
+id: 42
+data: {"status": "connected"}
+
+// Multi-line data
+data: This is line 1
+data: This is line 2
+data: This is line 3
+
+// Event with retry interval (milliseconds)
+retry: 3000
+data: {"message": "Retry in 3 seconds if connection fails"}
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global variables for SSE simulation
+        let basicSSEInterval = null;
+        let customEventsInterval = null;
+        let dashboardInterval = null;
+        let reliableConnectionInterval = null;
+        
+        let connectionStartTime = null;
+        let totalEvents = 0;
+        let eventTimes = [];
+        let reconnectCount = 0;
+        let enabledEventTypes = ['news', 'weather', 'stock', 'system'];
+        
+        // Connection states
+        let isConnected = false;
+        let isReliableConnectionActive = false;
+        let connectionAttempts = 0;
+        let successfulConnections = 0;
+        let errorCount = 0;
+        let reconnectTimes = [];
+
+        // Demo 1: Basic SSE Connection
+        
+        function connectSSE() {
+            if (basicSSEInterval) {
+                disconnectSSE();
+            }
+            
+            updateConnectionStatus('connecting');
+            addEventLog('basicEventLog', 'Connecting to SSE stream...', 'connection');
+            
+            // Simulate connection delay
+            setTimeout(() => {
+                updateConnectionStatus('connected');
+                connectionStartTime = Date.now();
+                totalEvents = 0;
+                eventTimes = [];
+                
+                addEventLog('basicEventLog', 'SSE connection established', 'connection');
+                
+                // Start sending simulated events
+                basicSSEInterval = setInterval(() => {
+                    sendSimulatedEvent();
+                }, 2000 + Math.random() * 3000); // Random interval 2-5 seconds
+                
+                // Update uptime counter
+                updateUptime();
+                
+            }, 1000);
+        }
+
+        function disconnectSSE() {
+            if (basicSSEInterval) {
+                clearInterval(basicSSEInterval);
+                basicSSEInterval = null;
+            }
+            
+            updateConnectionStatus('disconnected');
+            addEventLog('basicEventLog', 'SSE connection closed', 'connection');
+            connectionStartTime = null;
+        }
+
+        function sendSimulatedEvent() {
+            if (!isConnected) return;
+            
+            const eventTypes = [
+                { type: 'message', data: { message: 'Hello from server', timestamp: Date.now() }},
+                { type: 'update', data: { status: 'System running normally', cpu: Math.floor(Math.random() * 100) }},
+                { type: 'notification', data: { alert: 'New user registered', count: Math.floor(Math.random() * 1000) }},
+                { type: 'heartbeat', data: { ping: 'pong', server_time: new Date().toISOString() }}
+            ];
+            
+            const event = eventTypes[Math.floor(Math.random() * eventTypes.length)];
+            
+            totalEvents++;
+            eventTimes.push(Date.now());
+            
+            // Keep only last 60 events for rate calculation
+            if (eventTimes.length > 60) {
+                eventTimes.shift();
+            }
+            
+            addEventLog('basicEventLog', `Event: ${event.type} - ${JSON.stringify(event.data)}`, 'data');
+            updateEventStats();
+        }
+
+        function updateConnectionStatus(status) {
+            const statusElement = document.getElementById('connectionStatus');
+            const textElement = document.getElementById('connectionStatusText');
+            
+            switch (status) {
+                case 'connected':
+                    statusElement.className = 'status-indicator status-connected';
+                    textElement.textContent = 'Connected';
+                    isConnected = true;
+                    break;
+                case 'connecting':
+                    statusElement.className = 'status-indicator status-connecting';
+                    textElement.textContent = 'Connecting...';
+                    isConnected = false;
+                    break;
+                case 'disconnected':
+                    statusElement.className = 'status-indicator status-disconnected';
+                    textElement.textContent = 'Disconnected';
+                    isConnected = false;
+                    break;
+            }
+        }
+
+        function updateUptime() {
+            if (!connectionStartTime) return;
+            
+            const uptimeInterval = setInterval(() => {
+                if (!connectionStartTime) {
+                    clearInterval(uptimeInterval);
+                    document.getElementById('uptime').textContent = '00:00:00';
+                    return;
+                }
+                
+                const uptime = Date.now() - connectionStartTime;
+                const hours = Math.floor(uptime / 3600000);
+                const minutes = Math.floor((uptime % 3600000) / 60000);
+                const seconds = Math.floor((uptime % 60000) / 1000);
+                
+                document.getElementById('uptime').textContent = 
+                    `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            }, 1000);
+        }
+
+        function updateEventStats() {
+            document.getElementById('totalEvents').textContent = totalEvents;
+            
+            // Calculate events per minute
+            if (eventTimes.length > 1) {
+                const timeSpan = eventTimes[eventTimes.length - 1] - eventTimes[0];
+                const eventsPerMinute = Math.round((eventTimes.length / timeSpan) * 60000);
+                document.getElementById('eventsPerMinute').textContent = eventsPerMinute;
+            }
+            
+            // Last event time
+            if (eventTimes.length > 0) {
+                const lastTime = new Date(eventTimes[eventTimes.length - 1]);
+                document.getElementById('lastEventTime').textContent = lastTime.toLocaleTimeString();
+            }
+            
+            document.getElementById('reconnectCount').textContent = reconnectCount;
+        }
+
+        // Demo 2: Custom Event Types
+        
+        function toggleEventType(element) {
+            const eventType = element.dataset.type;
+            
+            if (element.classList.contains('active')) {
+                element.classList.remove('active');
+                enabledEventTypes = enabledEventTypes.filter(type => type !== eventType);
+            } else {
+                element.classList.add('active');
+                enabledEventTypes.push(eventType);
+            }
+        }
+
+        function startCustomEvents() {
+            if (customEventsInterval) {
+                stopCustomEvents();
+            }
+            
+            addEventLog('customEventLog', 'Starting custom event stream...', 'connection');
+            
+            customEventsInterval = setInterval(() => {
+                sendCustomEvent();
+            }, 3000);
+        }
+
+        function stopCustomEvents() {
+            if (customEventsInterval) {
+                clearInterval(customEventsInterval);
+                customEventsInterval = null;
+                addEventLog('customEventLog', 'Custom event stream stopped', 'connection');
+            }
+        }
+
+        function sendCustomEvent() {
+            if (enabledEventTypes.length === 0) return;
+            
+            const eventType = enabledEventTypes[Math.floor(Math.random() * enabledEventTypes.length)];
+            let eventData;
+            
+            switch (eventType) {
+                case 'news':
+                    eventData = {
+                        headline: 'Breaking: New technology breakthrough announced',
+                        category: 'Technology',
+                        timestamp: new Date().toISOString()
+                    };
+                    break;
+                case 'weather':
+                    eventData = {
+                        temperature: Math.floor(Math.random() * 40) + 10,
+                        condition: ['Sunny', 'Cloudy', 'Rainy', 'Snowy'][Math.floor(Math.random() * 4)],
+                        humidity: Math.floor(Math.random() * 100),
+                        location: 'New York'
+                    };
+                    break;
+                case 'stock':
+                    eventData = {
+                        symbol: ['AAPL', 'GOOGL', 'MSFT', 'AMZN'][Math.floor(Math.random() * 4)],
+                        price: (Math.random() * 1000 + 100).toFixed(2),
+                        change: (Math.random() * 20 - 10).toFixed(2)
+                    };
+                    break;
+                case 'system':
+                    eventData = {
+                        status: ['Online', 'Maintenance', 'Warning'][Math.floor(Math.random() * 3)],
+                        uptime: Math.floor(Math.random() * 10000),
+                        load: (Math.random() * 100).toFixed(1)
+                    };
+                    break;
+            }
+            
+            addEventLog('customEventLog', `${eventType.toUpperCase()}: ${JSON.stringify(eventData)}`, 'data');
+        }
+
+        // Demo 3: Real-time Dashboard
+        
+        function startDashboard() {
+            if (dashboardInterval) {
+                stopDashboard();
+            }
+            
+            const frequency = parseInt(document.getElementById('updateFrequency').value);
+            addEventLog('dashboardLog', `Starting dashboard updates every ${frequency}ms`, 'connection');
+            
+            dashboardInterval = setInterval(() => {
+                updateDashboardData();
+            }, frequency);
+        }
+
+        function stopDashboard() {
+            if (dashboardInterval) {
+                clearInterval(dashboardInterval);
+                dashboardInterval = null;
+                addEventLog('dashboardLog', 'Dashboard updates stopped', 'connection');
+            }
+        }
+
+        function updateDashboardData() {
+            const cpuUsage = Math.floor(Math.random() * 100);
+            const memoryUsage = Math.floor(Math.random() * 100);
+            const activeUsers = Math.floor(Math.random() * 1000);
+            const requestsPerSec = Math.floor(Math.random() * 500);
+            
+            document.getElementById('cpuUsage').textContent = cpuUsage + '%';
+            document.getElementById('memoryUsage').textContent = memoryUsage + '%';
+            document.getElementById('activeUsers').textContent = activeUsers;
+            document.getElementById('requestsPerSec').textContent = requestsPerSec;
+            
+            const dashboardData = {
+                cpu: cpuUsage,
+                memory: memoryUsage,
+                users: activeUsers,
+                requests: requestsPerSec,
+                timestamp: new Date().toISOString()
+            };
+            
+            addEventLog('dashboardLog', `Dashboard update: ${JSON.stringify(dashboardData)}`, 'data');
+        }
+
+        // Demo 4: Error Handling and Reconnection
+        
+        function startReliableConnection() {
+            if (isReliableConnectionActive) {
+                stopReliableConnection();
+            }
+            
+            isReliableConnectionActive = true;
+            connectionAttempts = 0;
+            successfulConnections = 0;
+            errorCount = 0;
+            reconnectTimes = [];
+            
+            attemptConnection();
+        }
+
+        function attemptConnection() {
+            if (!isReliableConnectionActive) return;
+            
+            connectionAttempts++;
+            updateReliableStats();
+            
+            const attemptStartTime = Date.now();
+            addEventLog('reliableEventLog', `Connection attempt #${connectionAttempts}`, 'connection');
+            
+            // Simulate connection attempt (70% success rate)
+            setTimeout(() => {
+                if (Math.random() > 0.3) {
+                    // Successful connection
+                    successfulConnections++;
+                    const reconnectTime = Date.now() - attemptStartTime;
+                    reconnectTimes.push(reconnectTime);
+                    
+                    addEventLog('reliableEventLog', `Connection established (${reconnectTime}ms)`, 'connection');
+                    
+                    // Start sending data
+                    const dataInterval = setInterval(() => {
+                        if (!isReliableConnectionActive) {
+                            clearInterval(dataInterval);
+                            return;
+                        }
+                        
+                        addEventLog('reliableEventLog', `Data: ${JSON.stringify({
+                            message: 'Reliable data stream',
+                            sequence: Math.floor(Math.random() * 1000),
+                            timestamp: Date.now()
+                        })}`, 'data');
+                    }, 2000);
+                    
+                    // Simulate random disconnection after 10-30 seconds
+                    setTimeout(() => {
+                        if (isReliableConnectionActive) {
+                            clearInterval(dataInterval);
+                            simulateConnectionError();
+                        }
+                    }, 10000 + Math.random() * 20000);
+                    
+                } else {
+                    // Connection failed
+                    errorCount++;
+                    addEventLog('reliableEventLog', 'Connection failed, retrying in 3 seconds...', 'error');
+                    
+                    setTimeout(() => {
+                        attemptConnection();
+                    }, 3000);
+                }
+                
+                updateReliableStats();
+            }, 500 + Math.random() * 1500);
+        }
+
+        function simulateConnectionError() {
+            if (!isReliableConnectionActive) return;
+            
+            errorCount++;
+            addEventLog('reliableEventLog', 'Connection lost! Attempting to reconnect...', 'error');
+            updateReliableStats();
+            
+            // Attempt reconnection after delay
+            setTimeout(() => {
+                attemptConnection();
+            }, 2000);
+        }
+
+        function simulateServerRestart() {
+            if (!isReliableConnectionActive) return;
+            
+            addEventLog('reliableEventLog', 'Server restart detected! All connections dropped.', 'error');
+            errorCount++;
+            updateReliableStats();
+            
+            // Longer delay for server restart
+            setTimeout(() => {
+                addEventLog('reliableEventLog', 'Server back online, reconnecting...', 'connection');
+                attemptConnection();
+            }, 5000);
+        }
+
+        function stopReliableConnection() {
+            isReliableConnectionActive = false;
+            addEventLog('reliableEventLog', 'Reliable connection stopped', 'connection');
+        }
+
+        function updateReliableStats() {
+            document.getElementById('connectionAttempts').textContent = connectionAttempts;
+            document.getElementById('successfulConnections').textContent = successfulConnections;
+            document.getElementById('errorCount').textContent = errorCount;
+            
+            if (reconnectTimes.length > 0) {
+                const avgTime = reconnectTimes.reduce((a, b) => a + b, 0) / reconnectTimes.length;
+                document.getElementById('avgReconnectTime').textContent = Math.round(avgTime) + 'ms';
+            }
+        }
+
+        // Utility Functions
+        
+        function addEventLog(logId, message, type) {
+            const logContainer = document.getElementById(logId);
+            const timestamp = new Date().toLocaleTimeString();
+            
+            const eventEntry = document.createElement('div');
+            eventEntry.className = `event-entry event-${type}`;
+            eventEntry.innerHTML = `<strong>[${timestamp}]</strong> ${message}`;
+            
+            logContainer.appendChild(eventEntry);
+            logContainer.scrollTop = logContainer.scrollHeight;
+            
+            // Keep only last 100 entries
+            while (logContainer.children.length > 100) {
+                logContainer.removeChild(logContainer.firstChild);
+            }
+        }
+
+        function clearEventLog() {
+            document.getElementById('basicEventLog').innerHTML = '';
+        }
+
+        function clearCustomEventLog() {
+            document.getElementById('customEventLog').innerHTML = '';
+        }
+
+        // Check SSE support
+        function checkSSESupport() {
+            if (typeof EventSource !== 'undefined') {
+                console.log('Server-Sent Events are supported');
+                return true;
+            } else {
+                console.log('Server-Sent Events are not supported');
+                return false;
+            }
+        }
+
+        // Initialize page
+        window.onload = function() {
+            checkSSESupport();
+            updateConnectionStatus('disconnected');
+            
+            // Initialize stats
+            updateEventStats();
+            updateReliableStats();
+            
+            console.log('Server-Sent Events demo loaded successfully!');
+        };
+
+        // Clean up intervals when page unloads
+        window.onbeforeunload = function() {
+            disconnectSSE();
+            stopCustomEvents();
+            stopDashboard();
+            stopReliableConnection();
+        };
+    </script>
+</body>
+</html>

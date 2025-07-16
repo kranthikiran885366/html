@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HTML Media Overview</title>
+</head>
+<body>
+    <h1>HTML Media Overview</h1>
+    <p>Complete guide to HTML media elements and multimedia content.</p>
+    
+    <h2>Media Elements Summary</h2>
+    <table border="1" style="border-collapse: collapse; width: 100%;">
+        <tr>
+            <th>Element</th>
+            <th>Purpose</th>
+            <th>Supported Formats</th>
+        </tr>
+        <tr>
+            <td>&lt;video&gt;</td>
+            <td>Embed video content</td>
+            <td>MP4, WebM, Ogg</td>
+        </tr>
+        <tr>
+            <td>&lt;audio&gt;</td>
+            <td>Embed audio content</td>
+            <td>MP3, WAV, Ogg</td>
+        </tr>
+        <tr>
+            <td>&lt;source&gt;</td>
+            <td>Multiple format sources</td>
+            <td>Various</td>
+        </tr>
+        <tr>
+            <td>&lt;track&gt;</td>
+            <td>Text tracks (subtitles)</td>
+            <td>WebVTT</td>
+        </tr>
+    </table>
+    
+    <h2>Common Attributes</h2>
+    <ul>
+        <li><strong>controls</strong> - Show media controls</li>
+        <li><strong>autoplay</strong> - Start automatically</li>
+        <li><strong>muted</strong> - Start muted</li>
+        <li><strong>loop</strong> - Repeat playback</li>
+        <li><strong>preload</strong> - How much to preload</li>
+        <li><strong>poster</strong> - Thumbnail image (video only)</li>
+    </ul>
+    
+    <h2>Media with Subtitles</h2>
+    <video width="400" height="300" controls>
+        <source src="movie.mp4" type="video/mp4">
+        <track kind="subtitles" src="subtitles-en.vtt" srclang="en" label="English" default>
+        <track kind="subtitles" src="subtitles-es.vtt" srclang="es" label="Spanish">
+    </video>
+    
+    <h2>Browser Support</h2>
+    <div style="background: #f0f8ff; padding: 15px; margin: 20px 0;">
+        <h3>Video Formats:</h3>
+        <ul>
+            <li><strong>MP4</strong> - Best browser support</li>
+            <li><strong>WebM</strong> - Good compression, open source</li>
+            <li><strong>Ogg</strong> - Open source, limited support</li>
+        </ul>
+        
+        <h3>Audio Formats:</h3>
+        <ul>
+            <li><strong>MP3</strong> - Universal support</li>
+            <li><strong>WAV</strong> - Uncompressed, large files</li>
+            <li><strong>Ogg Vorbis</strong> - Open source alternative</li>
+        </ul>
+    </div>
+    
+    <h2>Media Events</h2>
+    <div style="background: #fff8dc; padding: 15px; margin: 20px 0;">
+        <h3>Common Events:</h3>
+        <ul>
+            <li><strong>loadstart</strong> - Loading begins</li>
+            <li><strong>canplay</strong> - Can start playing</li>
+            <li><strong>play</strong> - Playback started</li>
+            <li><strong>pause</strong> - Playback paused</li>
+            <li><strong>ended</strong> - Playback finished</li>
+            <li><strong>error</strong> - Error occurred</li>
+        </ul>
+    </div>
+    
+    <h2>Best Practices</h2>
+    <ol>
+        <li>Always provide multiple format sources</li>
+        <li>Include fallback content for unsupported browsers</li>
+        <li>Use appropriate preload settings</li>
+        <li>Consider autoplay policies (require muted)</li>
+        <li>Optimize file sizes for web delivery</li>
+        <li>Provide accessible alternatives (captions, transcripts)</li>
+    </ol>
+    
+    <h2>Quick Links</h2>
+    <ul>
+        <li><a href="html-video.html">HTML Video Examples</a></li>
+        <li><a href="html-audio.html">HTML Audio Examples</a></li>
+        <li><a href="html-youtube.html">YouTube Embedding</a></li>
+        <li><a href="html-plugins.html">HTML Plug-ins</a></li>
+    </ul>
+</body>
+</html>

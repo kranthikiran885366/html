@@ -1,0 +1,1048 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HTML Web Workers API</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .container { max-width: 900px; margin: 0 auto; }
+        .info-box { background: #e7f3ff; padding: 15px; margin: 10px 0; border-radius: 5px; }
+        .demo-section { margin: 30px 0; padding: 20px; border: 1px solid #ddd; border-radius: 5px; }
+        .result-box { background: #f9f9f9; padding: 15px; margin: 10px 0; border-radius: 5px; border-left: 4px solid #007cba; }
+        .error { background: #ffe7e7; color: #d00; padding: 10px; border-radius: 3px; }
+        .success { background: #e7ffe7; color: #080; padding: 10px; border-radius: 3px; }
+        .warning { background: #fff3cd; color: #856404; padding: 10px; border-radius: 3px; }
+        
+        button {
+            padding: 10px 15px;
+            margin: 5px;
+            cursor: pointer;
+            background: #007cba;
+            color: white;
+            border: none;
+            border-radius: 3px;
+        }
+        
+        button:hover { background: #005a87; }
+        button:disabled { background: #ccc; cursor: not-allowed; }
+        
+        input, select {
+            padding: 8px;
+            margin: 5px;
+            border: 1px solid #ddd;
+            border-radius: 3px;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 20px;
+            background: #f0f0f0;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4CAF50, #45a049);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+        
+        .worker-status {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 5px;
+        }
+        
+        .status-active { background: #4CAF50; }
+        .status-inactive { background: #f44336; }
+        
+        pre {
+            background: #f5f5f5;
+            padding: 10px;
+            border-radius: 5px;
+            overflow-x: auto;
+            font-size: 12px;
+        }
+        
+        .log-container {
+            max-height: 200px;
+            overflow-y: auto;
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 5px;
+            padding: 10px;
+        }
+        
+        .log-entry {
+            margin: 2px 0;
+            font-family: monospace;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>HTML Web Workers API Demo</h1>
+        
+        <!-- Information about Web Workers API -->
+        <div class="info-box">
+            <h3>About HTML Web Workers API</h3>
+            <p>Web Workers allow you to run JavaScript in the background, separate from the main thread, preventing UI blocking during heavy computations.</p>
+            <ul>
+                <li><strong>Dedicated Workers:</strong> Private to the script that created them</li>
+                <li><strong>Shared Workers:</strong> Can be accessed by multiple scripts</li>
+                <li><strong>Service Workers:</strong> Act as proxy servers for offline functionality</li>
+            </ul>
+            <p><strong>Key Features:</strong> Parallel processing, Message passing, No DOM access, Import scripts</p>
+        </div>
+
+        <!-- Browser Support Check -->
+        <div id="supportCheck"></div>
+
+        <!-- Demo 1: Basic Web Worker -->
+        <div class="demo-section">
+            <h2>Demo 1: Basic Web Worker - Heavy Computation</h2>
+            <p>Calculate prime numbers without blocking the UI. The worker runs in a separate thread.</p>
+            
+            <div>
+                <label>Calculate primes up to: </label>
+                <input type="number" id="primeLimit" value="100000" min="1000" max="1000000">
+                <button onclick="calculatePrimes()">Calculate Primes (Worker)</button>
+                <button onclick="calculatePrimesMain()">Calculate Primes (Main Thread)</button>
+                <button onclick="stopPrimeCalculation()">Stop Calculation</button>
+            </div>
+            
+            <div>
+                <span class="worker-status" id="primeWorkerStatus"></span>
+                <span id="primeWorkerStatusText">Worker Inactive</span>
+            </div>
+            
+            <div class="progress-bar">
+                <div class="progress-fill" id="primeProgress"></div>
+            </div>
+            
+            <div id="primeResults"></div>
+        </div>
+
+        <!-- Demo 2: Image Processing Worker -->
+        <div class="demo-section">
+            <h2>Demo 2: Image Processing Worker</h2>
+            <p>Apply filters to images using Web Workers for better performance.</p>
+            
+            <div>
+                <input type="file" id="imageInput" accept="image/*">
+                <select id="filterType">
+                    <option value="grayscale">Grayscale</option>
+                    <option value="sepia">Sepia</option>
+                    <option value="invert">Invert</option>
+                    <option value="blur">Blur</option>
+                </select>
+                <button onclick="processImage()">Process Image</button>
+                <button onclick="resetImage()">Reset</button>
+            </div>
+            
+            <div>
+                <canvas id="originalCanvas" style="border: 1px solid #ccc; margin: 5px;"></canvas>
+                <canvas id="processedCanvas" style="border: 1px solid #ccc; margin: 5px;"></canvas>
+            </div>
+            
+            <div id="imageProcessingResults"></div>
+        </div>
+
+        <!-- Demo 3: Data Processing Worker -->
+        <div class="demo-section">
+            <h2>Demo 3: Data Processing Worker</h2>
+            <p>Process large datasets and perform complex calculations in the background.</p>
+            
+            <div>
+                <label>Dataset size: </label>
+                <input type="number" id="datasetSize" value="100000" min="1000" max="1000000">
+                <select id="operationType">
+                    <option value="sort">Sort Array</option>
+                    <option value="filter">Filter Even Numbers</option>
+                    <option value="statistics">Calculate Statistics</option>
+                    <option value="fibonacci">Generate Fibonacci</option>
+                </select>
+                <button onclick="processData()">Process Data</button>
+                <button onclick="stopDataProcessing()">Stop Processing</button>
+            </div>
+            
+            <div>
+                <span class="worker-status" id="dataWorkerStatus"></span>
+                <span id="dataWorkerStatusText">Worker Inactive</span>
+            </div>
+            
+            <div class="progress-bar">
+                <div class="progress-fill" id="dataProgress"></div>
+            </div>
+            
+            <div id="dataResults"></div>
+        </div>
+
+        <!-- Demo 4: Multiple Workers -->
+        <div class="demo-section">
+            <h2>Demo 4: Multiple Workers Coordination</h2>
+            <p>Coordinate multiple workers to process different parts of a task simultaneously.</p>
+            
+            <div>
+                <label>Number of workers: </label>
+                <select id="workerCount">
+                    <option value="2">2 Workers</option>
+                    <option value="4">4 Workers</option>
+                    <option value="8">8 Workers</option>
+                </select>
+                <label>Task size: </label>
+                <input type="number" id="taskSize" value="1000000" min="10000">
+                <button onclick="startMultiWorkerTask()">Start Multi-Worker Task</button>
+                <button onclick="stopAllWorkers()">Stop All Workers</button>
+            </div>
+            
+            <div id="multiWorkerStatus"></div>
+            <div id="multiWorkerResults"></div>
+        </div>
+
+        <!-- Demo 5: Worker Communication -->
+        <div class="demo-section">
+            <h2>Demo 5: Worker Communication & Error Handling</h2>
+            <p>Demonstrate advanced worker communication patterns and error handling.</p>
+            
+            <div>
+                <input type="text" id="messageInput" placeholder="Enter message for worker" value="Hello Worker!">
+                <button onclick="sendMessageToWorker()">Send Message</button>
+                <button onclick="sendErrorCommand()">Trigger Error</button>
+                <button onclick="clearCommunicationLog()">Clear Log</button>
+            </div>
+            
+            <div class="log-container" id="communicationLog"></div>
+        </div>
+
+        <!-- Worker Code Display -->
+        <div class="demo-section">
+            <h2>Worker Code Examples</h2>
+            <p>Here's how the Web Worker scripts are structured:</p>
+            
+            <h4>Basic Worker Structure:</h4>
+            <pre><code>// worker.js
+self.onmessage = function(e) {
+    const { command, data } = e.data;
+    
+    switch(command) {
+        case 'calculate':
+            const result = performCalculation(data);
+            self.postMessage({ type: 'result', data: result });
+            break;
+        case 'progress':
+            // Send progress updates
+            self.postMessage({ type: 'progress', progress: percentage });
+            break;
+    }
+};
+
+function performCalculation(data) {
+    // Heavy computation here
+    return result;
+}</code></pre>
+        </div>
+    </div>
+
+    <script>
+        // Global variables for workers
+        let primeWorker = null;
+        let imageWorker = null;
+        let dataWorker = null;
+        let multiWorkers = [];
+        let communicationWorker = null;
+
+        // Check Web Worker support
+        function checkWebWorkerSupport() {
+            const supportDiv = document.getElementById('supportCheck');
+            
+            if (typeof Worker !== 'undefined') {
+                supportDiv.innerHTML = '<div class="success">✓ Web Workers are supported in this browser</div>';
+                return true;
+            } else {
+                supportDiv.innerHTML = '<div class="error">✗ Web Workers are not supported in this browser</div>';
+                return false;
+            }
+        }
+
+        // Demo 1: Prime Number Calculator Worker
+        
+        function calculatePrimes() {
+            if (!checkWebWorkerSupport()) return;
+            
+            const limit = parseInt(document.getElementById('primeLimit').value);
+            
+            if (primeWorker) {
+                primeWorker.terminate();
+            }
+            
+            // Create worker with inline code (for demo purposes)
+            const workerCode = `
+                self.onmessage = function(e) {
+                    const { command, limit } = e.data;
+                    
+                    if (command === 'calculate') {
+                        calculatePrimes(limit);
+                    } else if (command === 'stop') {
+                        self.close();
+                    }
+                };
+                
+                function calculatePrimes(limit) {
+                    const primes = [];
+                    const startTime = Date.now();
+                    
+                    for (let num = 2; num <= limit; num++) {
+                        if (isPrime(num)) {
+                            primes.push(num);
+                        }
+                        
+                        // Send progress updates every 1000 numbers
+                        if (num % 1000 === 0) {
+                            const progress = (num / limit) * 100;
+                            self.postMessage({
+                                type: 'progress',
+                                progress: progress,
+                                current: num,
+                                found: primes.length
+                            });
+                        }
+                    }
+                    
+                    const endTime = Date.now();
+                    self.postMessage({
+                        type: 'complete',
+                        primes: primes,
+                        count: primes.length,
+                        time: endTime - startTime
+                    });
+                }
+                
+                function isPrime(num) {
+                    if (num < 2) return false;
+                    if (num === 2) return true;
+                    if (num % 2 === 0) return false;
+                    
+                    for (let i = 3; i <= Math.sqrt(num); i += 2) {
+                        if (num % i === 0) return false;
+                    }
+                    return true;
+                }
+            `;
+            
+            const blob = new Blob([workerCode], { type: 'application/javascript' });
+            primeWorker = new Worker(URL.createObjectURL(blob));
+            
+            // Set up worker event handlers
+            primeWorker.onmessage = function(e) {
+                const { type, progress, current, found, primes, count, time } = e.data;
+                
+                if (type === 'progress') {
+                    updatePrimeProgress(progress, current, found);
+                } else if (type === 'complete') {
+                    completePrimeCalculation(count, time, primes.slice(0, 20)); // Show first 20 primes
+                }
+            };
+            
+            primeWorker.onerror = function(error) {
+                showPrimeError(`Worker error: ${error.message}`);
+            };
+            
+            // Start calculation
+            primeWorker.postMessage({ command: 'calculate', limit: limit });
+            updatePrimeWorkerStatus(true);
+            showPrimeMessage('Calculating primes in background...', 'info');
+        }
+
+        function calculatePrimesMain() {
+            // Calculate primes on main thread (will block UI)
+            const limit = parseInt(document.getElementById('primeLimit').value);
+            const startTime = Date.now();
+            
+            showPrimeMessage('Calculating primes on main thread (UI will freeze)...', 'warning');
+            
+            // Use setTimeout to allow UI update before blocking
+            setTimeout(() => {
+                const primes = [];
+                
+                for (let num = 2; num <= limit; num++) {
+                    if (isPrimeSync(num)) {
+                        primes.push(num);
+                    }
+                }
+                
+                const endTime = Date.now();
+                completePrimeCalculation(primes.length, endTime - startTime, primes.slice(0, 20));
+            }, 100);
+        }
+
+        function isPrimeSync(num) {
+            if (num < 2) return false;
+            if (num === 2) return true;
+            if (num % 2 === 0) return false;
+            
+            for (let i = 3; i <= Math.sqrt(num); i += 2) {
+                if (num % i === 0) return false;
+            }
+            return true;
+        }
+
+        function stopPrimeCalculation() {
+            if (primeWorker) {
+                primeWorker.terminate();
+                primeWorker = null;
+                updatePrimeWorkerStatus(false);
+                showPrimeMessage('Prime calculation stopped', 'warning');
+            }
+        }
+
+        function updatePrimeProgress(progress, current, found) {
+            document.getElementById('primeProgress').style.width = progress + '%';
+            showPrimeMessage(`Progress: ${progress.toFixed(1)}% - Checking: ${current} - Found: ${found} primes`, 'info');
+        }
+
+        function completePrimeCalculation(count, time, samplePrimes) {
+            updatePrimeWorkerStatus(false);
+            document.getElementById('primeProgress').style.width = '100%';
+            
+            const html = `
+                <div class="success">
+                    <h4>Prime Calculation Complete!</h4>
+                    <p><strong>Total primes found:</strong> ${count}</p>
+                    <p><strong>Time taken:</strong> ${time}ms</p>
+                    <p><strong>First 20 primes:</strong> ${samplePrimes.join(', ')}</p>
+                </div>
+            `;
+            
+            document.getElementById('primeResults').innerHTML = html;
+        }
+
+        function updatePrimeWorkerStatus(active) {
+            const statusElement = document.getElementById('primeWorkerStatus');
+            const textElement = document.getElementById('primeWorkerStatusText');
+            
+            if (active) {
+                statusElement.className = 'worker-status status-active';
+                textElement.textContent = 'Worker Active';
+            } else {
+                statusElement.className = 'worker-status status-inactive';
+                textElement.textContent = 'Worker Inactive';
+            }
+        }
+
+        function showPrimeMessage(message, type) {
+            const className = type === 'error' ? 'error' : type === 'warning' ? 'warning' : type === 'success' ? 'success' : 'result-box';
+            document.getElementById('primeResults').innerHTML = `<div class="${className}">${message}</div>`;
+        }
+
+        function showPrimeError(message) {
+            showPrimeMessage(message, 'error');
+            updatePrimeWorkerStatus(false);
+        }
+
+        // Demo 2: Image Processing (simplified for demo)
+        
+        function processImage() {
+            const fileInput = document.getElementById('imageInput');
+            const filterType = document.getElementById('filterType').value;
+            
+            if (!fileInput.files[0]) {
+                showImageMessage('Please select an image first', 'error');
+                return;
+            }
+            
+            const file = fileInput.files[0];
+            const reader = new FileReader();
+            
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    drawImageOnCanvas(img, 'originalCanvas');
+                    applyFilterWithWorker(img, filterType);
+                };
+                img.src = e.target.result;
+            };
+            
+            reader.readAsDataURL(file);
+        }
+
+        function drawImageOnCanvas(img, canvasId) {
+            const canvas = document.getElementById(canvasId);
+            const ctx = canvas.getContext('2d');
+            
+            // Resize canvas to fit image (max 300px)
+            const maxSize = 300;
+            const ratio = Math.min(maxSize / img.width, maxSize / img.height);
+            canvas.width = img.width * ratio;
+            canvas.height = img.height * ratio;
+            
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        }
+
+        function applyFilterWithWorker(img, filterType) {
+            // For demo purposes, we'll simulate image processing
+            // In a real implementation, you'd pass image data to a worker
+            
+            showImageMessage(`Applying ${filterType} filter...`, 'info');
+            
+            setTimeout(() => {
+                const canvas = document.getElementById('processedCanvas');
+                const ctx = canvas.getContext('2d');
+                
+                // Copy original image
+                canvas.width = document.getElementById('originalCanvas').width;
+                canvas.height = document.getElementById('originalCanvas').height;
+                ctx.drawImage(document.getElementById('originalCanvas'), 0, 0);
+                
+                // Apply simple filter effect
+                const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+                const data = imageData.data;
+                
+                for (let i = 0; i < data.length; i += 4) {
+                    switch (filterType) {
+                        case 'grayscale':
+                            const gray = data[i] * 0.299 + data[i + 1] * 0.587 + data[i + 2] * 0.114;
+                            data[i] = data[i + 1] = data[i + 2] = gray;
+                            break;
+                        case 'sepia':
+                            const r = data[i], g = data[i + 1], b = data[i + 2];
+                            data[i] = Math.min(255, r * 0.393 + g * 0.769 + b * 0.189);
+                            data[i + 1] = Math.min(255, r * 0.349 + g * 0.686 + b * 0.168);
+                            data[i + 2] = Math.min(255, r * 0.272 + g * 0.534 + b * 0.131);
+                            break;
+                        case 'invert':
+                            data[i] = 255 - data[i];
+                            data[i + 1] = 255 - data[i + 1];
+                            data[i + 2] = 255 - data[i + 2];
+                            break;
+                    }
+                }
+                
+                ctx.putImageData(imageData, 0, 0);
+                showImageMessage(`${filterType} filter applied successfully!`, 'success');
+            }, 1000);
+        }
+
+        function resetImage() {
+            const canvases = ['originalCanvas', 'processedCanvas'];
+            canvases.forEach(id => {
+                const canvas = document.getElementById(id);
+                const ctx = canvas.getContext('2d');
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+            });
+            
+            document.getElementById('imageInput').value = '';
+            showImageMessage('Images cleared', 'info');
+        }
+
+        function showImageMessage(message, type) {
+            const className = type === 'error' ? 'error' : type === 'success' ? 'success' : 'result-box';
+            document.getElementById('imageProcessingResults').innerHTML = `<div class="${className}">${message}</div>`;
+        }
+
+        // Demo 3: Data Processing Worker
+        
+        function processData() {
+            if (!checkWebWorkerSupport()) return;
+            
+            const size = parseInt(document.getElementById('datasetSize').value);
+            const operation = document.getElementById('operationType').value;
+            
+            if (dataWorker) {
+                dataWorker.terminate();
+            }
+            
+            // Create data processing worker
+            const workerCode = `
+                self.onmessage = function(e) {
+                    const { command, size, operation } = e.data;
+                    
+                    if (command === 'process') {
+                        processData(size, operation);
+                    } else if (command === 'stop') {
+                        self.close();
+                    }
+                };
+                
+                function processData(size, operation) {
+                    const startTime = Date.now();
+                    let result;
+                    
+                    switch (operation) {
+                        case 'sort':
+                            result = sortArray(size);
+                            break;
+                        case 'filter':
+                            result = filterEvenNumbers(size);
+                            break;
+                        case 'statistics':
+                            result = calculateStatistics(size);
+                            break;
+                        case 'fibonacci':
+                            result = generateFibonacci(size);
+                            break;
+                    }
+                    
+                    const endTime = Date.now();
+                    self.postMessage({
+                        type: 'complete',
+                        result: result,
+                        time: endTime - startTime,
+                        operation: operation
+                    });
+                }
+                
+                function sortArray(size) {
+                    const arr = Array.from({length: size}, () => Math.floor(Math.random() * 1000));
+                    
+                    // Progress updates during sort
+                    let comparisons = 0;
+                    const totalComparisons = size * Math.log2(size); // Approximate
+                    
+                    arr.sort((a, b) => {
+                        comparisons++;
+                        if (comparisons % 1000 === 0) {
+                            const progress = Math.min(100, (comparisons / totalComparisons) * 100);
+                            self.postMessage({ type: 'progress', progress: progress });
+                        }
+                        return a - b;
+                    });
+                    
+                    return { sorted: arr.slice(0, 10), totalElements: size };
+                }
+                
+                function filterEvenNumbers(size) {
+                    const arr = Array.from({length: size}, (_, i) => i + 1);
+                    const evens = [];
+                    
+                    for (let i = 0; i < arr.length; i++) {
+                        if (arr[i] % 2 === 0) {
+                            evens.push(arr[i]);
+                        }
+                        
+                        if (i % 10000 === 0) {
+                            const progress = (i / arr.length) * 100;
+                            self.postMessage({ type: 'progress', progress: progress });
+                        }
+                    }
+                    
+                    return { evenCount: evens.length, sample: evens.slice(0, 10) };
+                }
+                
+                function calculateStatistics(size) {
+                    const arr = Array.from({length: size}, () => Math.random() * 100);
+                    let sum = 0, min = arr[0], max = arr[0];
+                    
+                    for (let i = 0; i < arr.length; i++) {
+                        sum += arr[i];
+                        if (arr[i] < min) min = arr[i];
+                        if (arr[i] > max) max = arr[i];
+                        
+                        if (i % 10000 === 0) {
+                            const progress = (i / arr.length) * 100;
+                            self.postMessage({ type: 'progress', progress: progress });
+                        }
+                    }
+                    
+                    const mean = sum / arr.length;
+                    let variance = 0;
+                    
+                    for (let i = 0; i < arr.length; i++) {
+                        variance += Math.pow(arr[i] - mean, 2);
+                    }
+                    variance /= arr.length;
+                    
+                    return {
+                        count: size,
+                        sum: sum.toFixed(2),
+                        mean: mean.toFixed(2),
+                        min: min.toFixed(2),
+                        max: max.toFixed(2),
+                        variance: variance.toFixed(2),
+                        stdDev: Math.sqrt(variance).toFixed(2)
+                    };
+                }
+                
+                function generateFibonacci(n) {
+                    const fib = [0, 1];
+                    
+                    for (let i = 2; i < n; i++) {
+                        fib[i] = fib[i-1] + fib[i-2];
+                        
+                        if (i % 1000 === 0) {
+                            const progress = (i / n) * 100;
+                            self.postMessage({ type: 'progress', progress: progress });
+                        }
+                    }
+                    
+                    return { sequence: fib.slice(0, 20), total: n };
+                }
+            `;
+            
+            const blob = new Blob([workerCode], { type: 'application/javascript' });
+            dataWorker = new Worker(URL.createObjectURL(blob));
+            
+            dataWorker.onmessage = function(e) {
+                const { type, progress, result, time, operation } = e.data;
+                
+                if (type === 'progress') {
+                    updateDataProgress(progress);
+                } else if (type === 'complete') {
+                    completeDataProcessing(result, time, operation);
+                }
+            };
+            
+            dataWorker.onerror = function(error) {
+                showDataError(`Worker error: ${error.message}`);
+            };
+            
+            dataWorker.postMessage({ command: 'process', size: size, operation: operation });
+            updateDataWorkerStatus(true);
+            showDataMessage(`Processing ${operation} operation on ${size} elements...`, 'info');
+        }
+
+        function stopDataProcessing() {
+            if (dataWorker) {
+                dataWorker.terminate();
+                dataWorker = null;
+                updateDataWorkerStatus(false);
+                showDataMessage('Data processing stopped', 'warning');
+            }
+        }
+
+        function updateDataProgress(progress) {
+            document.getElementById('dataProgress').style.width = progress + '%';
+        }
+
+        function completeDataProcessing(result, time, operation) {
+            updateDataWorkerStatus(false);
+            document.getElementById('dataProgress').style.width = '100%';
+            
+            let html = `
+                <div class="success">
+                    <h4>${operation.charAt(0).toUpperCase() + operation.slice(1)} Operation Complete!</h4>
+                    <p><strong>Time taken:</strong> ${time}ms</p>
+            `;
+            
+            switch (operation) {
+                case 'sort':
+                    html += `
+                        <p><strong>Elements sorted:</strong> ${result.totalElements}</p>
+                        <p><strong>First 10 sorted:</strong> ${result.sorted.join(', ')}</p>
+                    `;
+                    break;
+                case 'filter':
+                    html += `
+                        <p><strong>Even numbers found:</strong> ${result.evenCount}</p>
+                        <p><strong>First 10 evens:</strong> ${result.sample.join(', ')}</p>
+                    `;
+                    break;
+                case 'statistics':
+                    html += `
+                        <p><strong>Count:</strong> ${result.count}</p>
+                        <p><strong>Sum:</strong> ${result.sum}</p>
+                        <p><strong>Mean:</strong> ${result.mean}</p>
+                        <p><strong>Min:</strong> ${result.min}</p>
+                        <p><strong>Max:</strong> ${result.max}</p>
+                        <p><strong>Standard Deviation:</strong> ${result.stdDev}</p>
+                    `;
+                    break;
+                case 'fibonacci':
+                    html += `
+                        <p><strong>Sequence length:</strong> ${result.total}</p>
+                        <p><strong>First 20 numbers:</strong> ${result.sequence.join(', ')}</p>
+                    `;
+                    break;
+            }
+            
+            html += '</div>';
+            document.getElementById('dataResults').innerHTML = html;
+        }
+
+        function updateDataWorkerStatus(active) {
+            const statusElement = document.getElementById('dataWorkerStatus');
+            const textElement = document.getElementById('dataWorkerStatusText');
+            
+            if (active) {
+                statusElement.className = 'worker-status status-active';
+                textElement.textContent = 'Worker Active';
+            } else {
+                statusElement.className = 'worker-status status-inactive';
+                textElement.textContent = 'Worker Inactive';
+            }
+        }
+
+        function showDataMessage(message, type) {
+            const className = type === 'error' ? 'error' : type === 'warning' ? 'warning' : type === 'success' ? 'success' : 'result-box';
+            document.getElementById('dataResults').innerHTML = `<div class="${className}">${message}</div>`;
+        }
+
+        function showDataError(message) {
+            showDataMessage(message, 'error');
+            updateDataWorkerStatus(false);
+        }
+
+        // Demo 4: Multiple Workers (simplified implementation)
+        
+        function startMultiWorkerTask() {
+            const workerCount = parseInt(document.getElementById('workerCount').value);
+            const taskSize = parseInt(document.getElementById('taskSize').value);
+            
+            // Clean up existing workers
+            stopAllWorkers();
+            
+            const chunkSize = Math.floor(taskSize / workerCount);
+            let completedWorkers = 0;
+            const results = [];
+            
+            let statusHTML = '<h4>Worker Status:</h4>';
+            
+            for (let i = 0; i < workerCount; i++) {
+                const start = i * chunkSize;
+                const end = i === workerCount - 1 ? taskSize : (i + 1) * chunkSize;
+                
+                const worker = new Worker(URL.createObjectURL(new Blob([`
+                    self.onmessage = function(e) {
+                        const { start, end, workerId } = e.data;
+                        
+                        // Simulate heavy computation
+                        let sum = 0;
+                        for (let i = start; i < end; i++) {
+                            sum += Math.sqrt(i);
+                            
+                            if (i % 10000 === 0) {
+                                const progress = ((i - start) / (end - start)) * 100;
+                                self.postMessage({ 
+                                    type: 'progress', 
+                                    workerId: workerId, 
+                                    progress: progress 
+                                });
+                            }
+                        }
+                        
+                        self.postMessage({ 
+                            type: 'complete', 
+                            workerId: workerId, 
+                            result: sum,
+                            range: [start, end]
+                        });
+                    };
+                `], { type: 'application/javascript' })));
+                
+                worker.onmessage = function(e) {
+                    const { type, workerId, progress, result, range } = e.data;
+                    
+                    if (type === 'progress') {
+                        updateMultiWorkerProgress(workerId, progress);
+                    } else if (type === 'complete') {
+                        results[workerId] = { result, range };
+                        completedWorkers++;
+                        
+                        if (completedWorkers === workerCount) {
+                            completeMultiWorkerTask(results);
+                        }
+                    }
+                };
+                
+                worker.postMessage({ start, end, workerId: i });
+                multiWorkers.push(worker);
+                
+                statusHTML += `<div>Worker ${i + 1}: Processing range ${start}-${end} <span id="worker${i}Progress">0%</span></div>`;
+            }
+            
+            document.getElementById('multiWorkerStatus').innerHTML = statusHTML;
+            showMultiWorkerMessage(`Started ${workerCount} workers processing ${taskSize} items...`, 'info');
+        }
+
+        function updateMultiWorkerProgress(workerId, progress) {
+            const progressElement = document.getElementById(`worker${workerId}Progress`);
+            if (progressElement) {
+                progressElement.textContent = `${progress.toFixed(1)}%`;
+            }
+        }
+
+        function completeMultiWorkerTask(results) {
+            const totalSum = results.reduce((sum, worker) => sum + worker.result, 0);
+            
+            let html = `
+                <div class="success">
+                    <h4>Multi-Worker Task Complete!</h4>
+                    <p><strong>Total sum:</strong> ${totalSum.toFixed(2)}</p>
+                    <p><strong>Workers used:</strong> ${results.length}</p>
+            `;
+            
+            results.forEach((worker, index) => {
+                html += `<p><strong>Worker ${index + 1}:</strong> Range ${worker.range[0]}-${worker.range[1]}, Sum: ${worker.result.toFixed(2)}</p>`;
+            });
+            
+            html += '</div>';
+            document.getElementById('multiWorkerResults').innerHTML = html;
+            
+            // Clean up workers
+            stopAllWorkers();
+        }
+
+        function stopAllWorkers() {
+            multiWorkers.forEach(worker => worker.terminate());
+            multiWorkers = [];
+            document.getElementById('multiWorkerStatus').innerHTML = '';
+        }
+
+        function showMultiWorkerMessage(message, type) {
+            const className = type === 'error' ? 'error' : type === 'warning' ? 'warning' : type === 'success' ? 'success' : 'result-box';
+            document.getElementById('multiWorkerResults').innerHTML = `<div class="${className}">${message}</div>`;
+        }
+
+        // Demo 5: Worker Communication
+        
+        function sendMessageToWorker() {
+            if (!communicationWorker) {
+                createCommunicationWorker();
+            }
+            
+            const message = document.getElementById('messageInput').value;
+            if (!message) return;
+            
+            communicationWorker.postMessage({ 
+                type: 'message', 
+                data: message,
+                timestamp: Date.now()
+            });
+            
+            addCommunicationLog(`Sent: ${message}`, 'sent');
+        }
+
+        function sendErrorCommand() {
+            if (!communicationWorker) {
+                createCommunicationWorker();
+            }
+            
+            communicationWorker.postMessage({ type: 'error' });
+            addCommunicationLog('Sent error command to worker', 'sent');
+        }
+
+        function createCommunicationWorker() {
+            const workerCode = `
+                self.onmessage = function(e) {
+                    const { type, data, timestamp } = e.data;
+                    
+                    switch (type) {
+                        case 'message':
+                            // Echo the message back with processing time
+                            const processingTime = Date.now() - timestamp;
+                            self.postMessage({
+                                type: 'response',
+                                originalMessage: data,
+                                response: 'Message received and processed',
+                                processingTime: processingTime
+                            });
+                            break;
+                            
+                        case 'error':
+                            // Intentionally throw an error
+                            throw new Error('This is a test error from the worker');
+                            
+                        default:
+                            self.postMessage({
+                                type: 'error',
+                                message: 'Unknown command type: ' + type
+                            });
+                    }
+                };
+                
+                // Send a startup message
+                self.postMessage({
+                    type: 'startup',
+                    message: 'Communication worker initialized'
+                });
+            `;
+            
+            const blob = new Blob([workerCode], { type: 'application/javascript' });
+            communicationWorker = new Worker(URL.createObjectURL(blob));
+            
+            communicationWorker.onmessage = function(e) {
+                const { type, originalMessage, response, processingTime, message } = e.data;
+                
+                switch (type) {
+                    case 'startup':
+                        addCommunicationLog(message, 'received');
+                        break;
+                    case 'response':
+                        addCommunicationLog(`Received: ${response} (Original: "${originalMessage}", Processing time: ${processingTime}ms)`, 'received');
+                        break;
+                    case 'error':
+                        addCommunicationLog(`Worker error: ${message}`, 'error');
+                        break;
+                }
+            };
+            
+            communicationWorker.onerror = function(error) {
+                addCommunicationLog(`Worker error: ${error.message} (Line: ${error.lineno})`, 'error');
+            };
+        }
+
+        function addCommunicationLog(message, type) {
+            const logContainer = document.getElementById('communicationLog');
+            const timestamp = new Date().toLocaleTimeString();
+            
+            const logEntry = document.createElement('div');
+            logEntry.className = 'log-entry';
+            
+            let prefix = '';
+            let style = '';
+            
+            switch (type) {
+                case 'sent':
+                    prefix = '→ SENT';
+                    style = 'color: #007cba;';
+                    break;
+                case 'received':
+                    prefix = '← RECEIVED';
+                    style = 'color: #4CAF50;';
+                    break;
+                case 'error':
+                    prefix = '✗ ERROR';
+                    style = 'color: #f44336;';
+                    break;
+                default:
+                    prefix = 'ℹ INFO';
+                    style = 'color: #666;';
+            }
+            
+            logEntry.innerHTML = `<span style="${style}">[${timestamp}] ${prefix}:</span> ${message}`;
+            logContainer.appendChild(logEntry);
+            logContainer.scrollTop = logContainer.scrollHeight;
+        }
+
+        function clearCommunicationLog() {
+            document.getElementById('communicationLog').innerHTML = '';
+        }
+
+        // Initialize page
+        window.onload = function() {
+            checkWebWorkerSupport();
+            
+            // Initialize worker statuses
+            updatePrimeWorkerStatus(false);
+            updateDataWorkerStatus(false);
+            
+            console.log('Web Workers API demo loaded successfully!');
+        };
+
+        // Clean up workers when page unloads
+        window.onbeforeunload = function() {
+            if (primeWorker) primeWorker.terminate();
+            if (imageWorker) imageWorker.terminate();
+            if (dataWorker) dataWorker.terminate();
+            if (communicationWorker) communicationWorker.terminate();
+            multiWorkers.forEach(worker => worker.terminate());
+        };
+    </script>
+</body>
+</html>

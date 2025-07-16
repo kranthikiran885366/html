@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HTML YouTube</title>
+</head>
+<body>
+    <h1>Embedding YouTube Videos</h1>
+    <p>Learn how to embed YouTube videos in HTML using iframes and YouTube API.</p>
+    
+    <h2>Basic YouTube Embed</h2>
+    <iframe width="560" height="315" 
+            src="https://www.youtube.com/embed/VIDEO_ID" 
+            frameborder="0" 
+            allowfullscreen>
+    </iframe>
+    
+    <h2>YouTube Embed with Parameters</h2>
+    <iframe width="560" height="315" 
+            src="https://www.youtube.com/embed/VIDEO_ID?autoplay=1&mute=1&loop=1&playlist=VIDEO_ID" 
+            frameborder="0" 
+            allow="autoplay; encrypted-media" 
+            allowfullscreen>
+    </iframe>
+    
+    <h2>Responsive YouTube Embed</h2>
+    <div style="position: relative; width: 100%; height: 0; padding-bottom: 56.25%;">
+        <iframe style="position: absolute; top: 0; left: 0; width: 100%; height: 100%;"
+                src="https://www.youtube.com/embed/VIDEO_ID" 
+                frameborder="0" 
+                allowfullscreen>
+        </iframe>
+    </div>
+    
+    <h2>YouTube Parameters</h2>
+    <table border="1" style="border-collapse: collapse; width: 100%;">
+        <tr>
+            <th>Parameter</th>
+            <th>Description</th>
+            <th>Values</th>
+        </tr>
+        <tr>
+            <td>autoplay</td>
+            <td>Auto-play video</td>
+            <td>0 (default), 1</td>
+        </tr>
+        <tr>
+            <td>mute</td>
+            <td>Mute video</td>
+            <td>0 (default), 1</td>
+        </tr>
+        <tr>
+            <td>loop</td>
+            <td>Loop video</td>
+            <td>0 (default), 1</td>
+        </tr>
+        <tr>
+            <td>controls</td>
+            <td>Show controls</td>
+            <td>0, 1 (default)</td>
+        </tr>
+        <tr>
+            <td>start</td>
+            <td>Start time (seconds)</td>
+            <td>Number</td>
+        </tr>
+        <tr>
+            <td>end</td>
+            <td>End time (seconds)</td>
+            <td>Number</td>
+        </tr>
+    </table>
+    
+    <h2>YouTube with Custom Start/End Time</h2>
+    <iframe width="560" height="315" 
+            src="https://www.youtube.com/embed/VIDEO_ID?start=30&end=120" 
+            frameborder="0" 
+            allowfullscreen>
+    </iframe>
+    
+    <h2>YouTube Playlist Embed</h2>
+    <iframe width="560" height="315" 
+            src="https://www.youtube.com/embed/videoseries?list=PLAYLIST_ID" 
+            frameborder="0" 
+            allowfullscreen>
+    </iframe>
+    
+    <h2>Privacy-Enhanced Mode</h2>
+    <p>Use youtube-nocookie.com for privacy-enhanced embedding:</p>
+    <iframe width="560" height="315" 
+            src="https://www.youtube-nocookie.com/embed/VIDEO_ID" 
+            frameborder="0" 
+            allowfullscreen>
+    </iframe>
+    
+    <h2>How to Get Video ID</h2>
+    <div style="background: #f5f5f5; padding: 15px; margin: 20px 0;">
+        <p><strong>From YouTube URL:</strong></p>
+        <p>https://www.youtube.com/watch?v=<strong>dQw4w9WgXcQ</strong></p>
+        <p>The video ID is: <strong>dQw4w9WgXcQ</strong></p>
+        
+        <p><strong>From Share URL:</strong></p>
+        <p>https://youtu.be/<strong>dQw4w9WgXcQ</strong></p>
+        <p>The video ID is: <strong>dQw4w9WgXcQ</strong></p>
+    </div>
+</body>
+</html>

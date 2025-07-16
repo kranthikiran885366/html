@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HTML Video</title>
+</head>
+<body>
+    <h1>HTML Video</h1>
+    <p>The &lt;video&gt; element is used to embed video content in HTML documents.</p>
+    
+    <h2>Basic Video Element</h2>
+    <video width="400" height="300" controls>
+        <source src="movie.mp4" type="video/mp4">
+        <source src="movie.ogg" type="video/ogg">
+        Your browser does not support the video tag.
+    </video>
+    
+    <h2>Video with Attributes</h2>
+    <video width="400" height="300" controls autoplay muted loop poster="thumbnail.jpg">
+        <source src="sample-video.mp4" type="video/mp4">
+        <source src="sample-video.webm" type="video/webm">
+        <p>Your browser doesn't support HTML5 video. <a href="sample-video.mp4">Download the video</a> instead.</p>
+    </video>
+    
+    <h2>Video Attributes Explained</h2>
+    <ul>
+        <li><strong>controls</strong> - Shows play/pause buttons</li>
+        <li><strong>autoplay</strong> - Starts playing automatically</li>
+        <li><strong>muted</strong> - Starts muted (required for autoplay in most browsers)</li>
+        <li><strong>loop</strong> - Repeats the video</li>
+        <li><strong>poster</strong> - Image shown before video plays</li>
+        <li><strong>preload</strong> - none/metadata/auto</li>
+    </ul>
+    
+    <h2>Video with JavaScript Controls</h2>
+    <video id="myVideo" width="400" height="300">
+        <source src="demo-video.mp4" type="video/mp4">
+    </video>
+    <br>
+    <button onclick="playVideo()">Play</button>
+    <button onclick="pauseVideo()">Pause</button>
+    <button onclick="changeVolume()">Volume 50%</button>
+    
+    <script>
+        const video = document.getElementById('myVideo');
+        
+        function playVideo() {
+            video.play();
+        }
+        
+        function pauseVideo() {
+            video.pause();
+        }
+        
+        function changeVolume() {
+            video.volume = 0.5;
+        }
+    </script>
+</body>
+</html>

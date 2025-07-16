@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HTML Geolocation API</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .container { max-width: 800px; margin: 0 auto; }
+        .info-box { background: #e7f3ff; padding: 15px; margin: 10px 0; border-radius: 5px; }
+        .error { background: #ffe7e7; color: #d00; }
+        .success { background: #e7ffe7; color: #080; }
+        button { padding: 10px 15px; margin: 5px; cursor: pointer; background: #007cba; color: white; border: none; border-radius: 3px; }
+        button:hover { background: #005a87; }
+        #map { width: 100%; height: 300px; border: 1px solid #ccc; margin: 10px 0; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>HTML Geolocation API Demo</h1>
+        
+        <!-- Information about Geolocation API -->
+        <div class="info-box">
+            <h3>About Geolocation API</h3>
+            <p>The HTML Geolocation API is used to get the geographical position of a user. It can only work with the user's permission for privacy reasons.</p>
+            <ul>
+                <li><strong>getCurrentPosition():</strong> Gets the current position of the user</li>
+                <li><strong>watchPosition():</strong> Watches the position and calls a function whenever it changes</li>
+                <li><strong>clearWatch():</strong> Stops watching the position</li>
+            </ul>
+        </div>
+
+        <!-- Geolocation Controls -->
+        <div>
+            <button onclick="getCurrentLocation()">Get Current Location</button>
+            <button onclick="watchLocation()">Watch Location</button>
+            <button onclick="stopWatching()">Stop Watching</button>
+            <button onclick="clearResults()">Clear Results</button>
+        </div>
+
+        <!-- Results Display -->
+        <div id="locationResults"></div>
+        
+        <!-- Map placeholder (would need actual map API for real implementation) -->
+        <div id="map" style="display: none;">
+            <p style="text-align: center; padding-top: 130px; color: #666;">
+                Map would be displayed here<br>
+                (Requires integration with Google Maps, OpenStreetMap, etc.)
+            </p>
+        </div>
+    </div>
+
+    <script>
+        let watchId = null; // Store watch ID for stopping location watching
+
+        // Check if Geolocation is supported
+        function checkGeolocationSupport() {
+            if (!navigator.geolocation) {
+                displayError("Geolocation is not supported by this browser.");
+                return false;
+            }
+            return true;
+        }
+
+        // Get current position once
+        function getCurrentLocation() {
+            if (!checkGeolocationSupport()) return;
+
+            displayMessage("Getting your location...", "info");
+
+            // Options for geolocation
+            const options = {
+                enableHighAccuracy: true, // Use GPS if available
+                timeout: 10000,          // Timeout after 10 seconds
+                maximumAge: 60000        // Accept cached position up to 1 minute old
+            };
+
+            navigator.geolocation.getCurrentPosition(
+                showPosition,    // Success callback
+                showError,       // Error callback
+                options         // Options
+            );
+        }
+
+        // Watch position continuously
+        function watchLocation() {
+            if (!checkGeolocationSupport()) return;
+            
+            if (watchId !== null) {
+                displayMessage("Already watching location. Stop watching first.", "error");
+                return;
+            }
+
+            displayMessage("Starting to watch your location...", "info");
+
+            const options = {
+                enableHighAccuracy: true,
+                timeout: 5000,
+                maximumAge: 0 // Don't use cached position for watching
+            };
+
+            watchId = navigator.geolocation.watchPosition(
+                showPosition,
+                showError,
+                options
+            );
+        }
+
+        // Stop watching position
+        function stopWatching() {
+            if (watchId !== null) {
+                navigator.geolocation.clearWatch(watchId);
+                watchId = null;
+                displayMessage("Stopped watching location.", "success");
+            } else {
+                displayMessage("Not currently watching location.", "info");
+            }
+        }
+
+        // Success callback - display position
+        function showPosition(position) {
+            const lat = position.coords.latitude;
+            const lon = position.coords.longitude;
+            const accuracy = position.coords.accuracy;
+            const timestamp = new Date(position.timestamp);
+
+            let html = `
+                <div class="info-box success">
+                    <h3>Location Found!</h3>
+                    <p><strong>Latitude:</strong> ${lat.toFixed(6)}</p>
+                    <p><strong>Longitude:</strong> ${lon.toFixed(6)}</p>
+                    <p><strong>Accuracy:</strong> ${accuracy} meters</p>
+                    <p><strong>Timestamp:</strong> ${timestamp.toLocaleString()}</p>
+            `;
+
+            // Additional coordinates if available
+            if (position.coords.altitude) {
+                html += `<p><strong>Altitude:</strong> ${position.coords.altitude} meters</p>`;
+            }
+            if (position.coords.altitudeAccuracy) {
+                html += `<p><strong>Altitude Accuracy:</strong> ${position.coords.altitudeAccuracy} meters</p>`;
+            }
+            if (position.coords.heading) {
+                html += `<p><strong>Heading:</strong> ${position.coords.heading} degrees</p>`;
+            }
+            if (position.coords.speed) {
+                html += `<p><strong>Speed:</strong> ${position.coords.speed} m/s</p>`;
+            }
+
+            html += `
+                    <p><strong>Google Maps Link:</strong> 
+                        <a href="https://www.google.com/maps?q=${lat},${lon}" target="_blank">
+                            View on Google Maps
+                        </a>
+                    </p>
+                </div>
+            `;
+
+            document.getElementById('locationResults').innerHTML = html;
+            
+            // Show map placeholder
+            document.getElementById('map').style.display = 'block';
+        }
+
+        // Error callback - handle geolocation errors
+        function showError(error) {
+            let message = "";
+            
+            switch(error.code) {
+                case error.PERMISSION_DENIED:
+                    message = "User denied the request for Geolocation. Please allow location access and try again.";
+                    break;
+                case error.POSITION_UNAVAILABLE:
+                    message = "Location information is unavailable. Check your internet connection and GPS.";
+                    break;
+                case error.TIMEOUT:
+                    message = "The request to get user location timed out. Please try again.";
+                    break;
+                default:
+                    message = "An unknown error occurred while retrieving location.";
+                    break;
+            }
+            
+            displayError(message);
+            
+            // Stop watching if there's an error
+            if (watchId !== null) {
+                stopWatching();
+            }
+        }
+
+        // Helper function to display messages
+        function displayMessage(message, type) {
+            const className = type === "error" ? "info-box error" : 
+                             type === "success" ? "info-box success" : "info-box";
+            
+            document.getElementById('locationResults').innerHTML = 
+                `<div class="${className}"><p>${message}</p></div>`;
+        }
+
+        // Helper function to display errors
+        function displayError(message) {
+            displayMessage(message, "error");
+        }
+
+        // Clear all results
+        function clearResults() {
+            document.getElementById('locationResults').innerHTML = '';
+            document.getElementById('map').style.display = 'none';
+        }
+
+        // Initialize page
+        window.onload = function() {
+            if (!checkGeolocationSupport()) {
+                displayError("Your browser does not support the Geolocation API.");
+            } else {
+                displayMessage("Click 'Get Current Location' to start using the Geolocation API.", "info");
+            }
+        };
+    </script>
+</body>
+</html>

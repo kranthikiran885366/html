@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HTML Audio</title>
+</head>
+<body>
+    <h1>HTML Audio</h1>
+    <p>The &lt;audio&gt; element is used to embed audio content in HTML documents.</p>
+    
+    <h2>Basic Audio Element</h2>
+    <audio controls>
+        <source src="audio.mp3" type="audio/mpeg">
+        <source src="audio.ogg" type="audio/ogg">
+        Your browser does not support the audio element.
+    </audio>
+    
+    <h2>Audio with Attributes</h2>
+    <audio controls autoplay muted loop preload="auto">
+        <source src="background-music.mp3" type="audio/mpeg">
+        <source src="background-music.wav" type="audio/wav">
+        <p>Your browser doesn't support HTML5 audio. <a href="background-music.mp3">Download the audio</a> instead.</p>
+    </audio>
+    
+    <h2>Audio Attributes Explained</h2>
+    <ul>
+        <li><strong>controls</strong> - Shows audio controls (play, pause, volume)</li>
+        <li><strong>autoplay</strong> - Starts playing automatically</li>
+        <li><strong>muted</strong> - Starts muted</li>
+        <li><strong>loop</strong> - Repeats the audio</li>
+        <li><strong>preload</strong> - none/metadata/auto</li>
+    </ul>
+    
+    <h2>Audio with JavaScript Controls</h2>
+    <audio id="myAudio">
+        <source src="sample-audio.mp3" type="audio/mpeg">
+    </audio>
+    <br><br>
+    <button onclick="playAudio()">Play Audio</button>
+    <button onclick="pauseAudio()">Pause Audio</button>
+    <button onclick="setVolume()">Set Volume 30%</button>
+    <button onclick="getCurrentTime()">Get Current Time</button>
+    
+    <p id="timeDisplay"></p>
+    
+    <script>
+        const audio = document.getElementById('myAudio');
+        
+        function playAudio() {
+            audio.play();
+        }
+        
+        function pauseAudio() {
+            audio.pause();
+        }
+        
+        function setVolume() {
+            audio.volume = 0.3;
+        }
+        
+        function getCurrentTime() {
+            document.getElementById('timeDisplay').innerHTML = 
+                'Current time: ' + audio.currentTime + ' seconds';
+        }
+        
+        // Event listeners
+        audio.addEventListener('loadstart', () => console.log('Loading started'));
+        audio.addEventListener('canplay', () => console.log('Can start playing'));
+        audio.addEventListener('ended', () => console.log('Audio ended'));
+    </script>
+</body>
+</html>

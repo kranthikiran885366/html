@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Inline HTML Elements Demo</title>
+</head>
+<body>
+
+  <!-- Anchor tag (link) -->
+  <p><a href="https://example.com" target="_blank">Click here to visit Example.com</a></p>
+
+  <!-- Abbreviation with tooltip -->
+  <p><abbr title="World Health Organization">WHO</abbr> is a global organization.</p>
+
+  <!-- Acronym (obsolete) -->
+  <p><acronym title="Random Access Memory">RAM</acronym> is a type of memory. <!-- Deprecated, use <abbr> instead --></p>
+
+  <!-- Bold text -->
+  <p>This is <b>bold</b> text using &lt;b&gt;.</p>
+
+  <!-- Bi-Directional Override -->
+  <p><bdo dir="rtl">This text is right to left.</bdo></p>
+
+  <!-- Big text (obsolete) -->
+  <p>This is <big>big</big> text. <!-- Deprecated in HTML5 --></p>
+
+  <!-- Line Break -->
+  <p>Line one<br>Line two (after line break)</p>
+
+  <!-- Button -->
+  <p><button onclick="alert('Hello!')">Click Me</button></p>
+
+  <!-- Citation -->
+  <p><cite>Romeo and Juliet</cite> by Shakespeare</p>
+
+  <!-- Code -->
+  <p>Use <code>console.log("Hello")</code> in JavaScript.</p>
+
+  <!-- Definition -->
+  <p><dfn title="Cascading Style Sheets">CSS</dfn> styles web pages.</p>
+
+  <!-- Emphasis -->
+  <p><em>This text is emphasized</em></p>
+
+  <!-- Italic -->
+  <p><i>This text is in italics</i></p>
+
+  <!-- Image -->
+  <p><img src="https://via.placeholder.com/100" alt="Placeholder Image"></p>
+
+  <!-- Input Field -->
+  <p><input type="text" placeholder="Enter your name"></p>
+
+  <!-- Keyboard Input -->
+  <p>Press <kbd>Ctrl</kbd> + <kbd>C</kbd> to copy.</p>
+
+  <!-- Label for input -->
+  <p><label for="email">Email:</label> <input type="email" id="email"></p>
+
+  <!-- Image Map (simplified without actual map areas) -->
+  <p>
+    <img src="https://via.placeholder.com/200x100" usemap="#map" alt="Sample Map">
+    <map name="map">
+      <area shape="rect" coords="0,0,100,100" href="https://example.com" alt="Link">
+    </map>
+  </p>
+
+  <!-- Object tag -->
+  <p><object data="sample.pdf" type="application/pdf" width="200" height="100">PDF Not Supported</object></p>
+
+  <!-- Output from calculations -->
+  <form oninput="result.value = parseInt(a.value) + parseInt(b.value)">
+    <input type="number" name="a"> + <input type="number" name="b"> =
+    <output name="result"></output>
+  </form>
+
+  <!-- Short Quotation -->
+  <p><q>Keep learning HTML!</q></p>
+
+  <!-- Sample Output -->
+  <p><samp>Error: File not found</samp></p>
+
+  <!-- Script Tag -->
+  <script>
+    console.log("This is a script tag");
+  </script>
+
+  <!-- Select dropdown -->
+  <p>
+    Choose a language:
+    <select>
+      <option>HTML</option>
+      <option>CSS</option>
+      <option>JavaScript</option>
+    </select>
+  </p>
+
+  <!-- Small text -->
+  <p>This is <small>small text</small></p>
+
+  <!-- Span tag -->
+  <p>This is a <span style="color:red;">colored span</span> inside a paragraph.</p>
+
+  <!-- Strong text -->
+  <p><strong>Important:</strong> Read the documentation.</p>
+
+  <!-- Subscript -->
+  <p>Water formula is H<sub>2</sub>O</p>
+
+  <!-- Superscript -->
+  <p>Square of 2 is 2<sup>2</sup></p>
+
+  <!-- Textarea -->
+  <p><textarea rows="3" cols="30">Type your comment...</textarea></p>
+
+  <!-- Time tag -->
+  <p>Event starts at <time datetime="2025-08-01T10:00">10:00 AM, Aug 1st 2025</time></p>
+
+  <!-- Teletype (monospace, obsolete) -->
+  <p><tt>This is teletype text</tt> <!-- Deprecated in HTML5 --></p>
+
+  <!-- Variable -->
+  <p>Let <var>x</var> = 5 in the equation.</p>
+
+</body>
+</html>

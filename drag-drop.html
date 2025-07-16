@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HTML Drag and Drop API</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .container { max-width: 900px; margin: 0 auto; }
+        .info-box { background: #e7f3ff; padding: 15px; margin: 10px 0; border-radius: 5px; }
+        
+        /* Draggable items styling */
+        .draggable-item {
+            width: 100px;
+            height: 100px;
+            margin: 10px;
+            padding: 20px;
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+            color: white;
+            text-align: center;
+            line-height: 60px;
+            border-radius: 10px;
+            cursor: move;
+            display: inline-block;
+            user-select: none;
+            transition: transform 0.2s;
+        }
+        
+        .draggable-item:hover {
+            transform: scale(1.05);
+        }
+        
+        .draggable-item.dragging {
+            opacity: 0.5;
+            transform: rotate(5deg);
+        }
+        
+        /* Drop zones styling */
+        .drop-zone {
+            width: 300px;
+            height: 200px;
+            border: 3px dashed #ccc;
+            margin: 20px;
+            padding: 20px;
+            text-align: center;
+            line-height: 160px;
+            background: #f9f9f9;
+            border-radius: 10px;
+            display: inline-block;
+            vertical-align: top;
+            transition: all 0.3s;
+        }
+        
+        .drop-zone.drag-over {
+            border-color: #4CAF50;
+            background: #e8f5e8;
+            transform: scale(1.02);
+        }
+        
+        .drop-zone.has-item {
+            background: #e7ffe7;
+            border-color: #4CAF50;
+        }
+        
+        /* File drop zone */
+        .file-drop-zone {
+            width: 100%;
+            height: 150px;
+            border: 3px dashed #999;
+            margin: 20px 0;
+            padding: 20px;
+            text-align: center;
+            line-height: 110px;
+            background: #fafafa;
+            border-radius: 10px;
+            transition: all 0.3s;
+        }
+        
+        .file-drop-zone.drag-over {
+            border-color: #007cba;
+            background: #e7f3ff;
+        }
+        
+        .demo-section {
+            margin: 30px 0;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        
+        button {
+            padding: 10px 15px;
+            margin: 5px;
+            cursor: pointer;
+            background: #007cba;
+            color: white;
+            border: none;
+            border-radius: 3px;
+        }
+        
+        #file-info {
+            margin: 10px 0;
+            padding: 10px;
+            background: #f0f0f0;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>HTML Drag and Drop API Demo</h1>
+        
+        <!-- Information about Drag and Drop API -->
+        <div class="info-box">
+            <h3>About HTML Drag and Drop API</h3>
+            <p>The HTML Drag and Drop API allows elements to be dragged and dropped. It consists of:</p>
+            <ul>
+                <li><strong>Draggable elements:</strong> Elements with draggable="true"</li>
+                <li><strong>Drop targets:</strong> Elements that can receive dropped items</li>
+                <li><strong>Events:</strong> dragstart, drag, dragenter, dragover, dragleave, drop, dragend</li>
+                <li><strong>DataTransfer:</strong> Object that holds data being dragged</li>
+            </ul>
+        </div>
+
+        <!-- Demo 1: Basic Drag and Drop -->
+        <div class="demo-section">
+            <h2>Demo 1: Basic Element Drag and Drop</h2>
+            <p>Drag the colored boxes to the drop zones:</p>
+            
+            <!-- Draggable items -->
+            <div>
+                <div class="draggable-item" draggable="true" data-item="red">Red Box</div>
+                <div class="draggable-item" draggable="true" data-item="blue" style="background: linear-gradient(45deg, #3498db, #9b59b6);">Blue Box</div>
+                <div class="draggable-item" draggable="true" data-item="green" style="background: linear-gradient(45deg, #2ecc71, #27ae60);">Green Box</div>
+            </div>
+            
+            <!-- Drop zones -->
+            <div>
+                <div class="drop-zone" data-zone="zone1">
+                    Drop Zone 1<br>
+                    <small>Drop items here</small>
+                </div>
+                <div class="drop-zone" data-zone="zone2">
+                    Drop Zone 2<br>
+                    <small>Drop items here</small>
+                </div>
+            </div>
+            
+            <button onclick="resetBoxes()">Reset Boxes</button>
+        </div>
+
+        <!-- Demo 2: File Drag and Drop -->
+        <div class="demo-section">
+            <h2>Demo 2: File Drag and Drop</h2>
+            <p>Drag and drop files from your computer to the area below:</p>
+            
+            <div class="file-drop-zone" id="fileDropZone">
+                Drop files here or click to select
+                <input type="file" id="fileInput" multiple style="display: none;">
+            </div>
+            
+            <div id="file-info"></div>
+            <button onclick="clearFiles()">Clear Files</button>
+        </div>
+
+        <!-- Demo 3: Text Drag and Drop -->
+        <div class="demo-section">
+            <h2>Demo 3: Text Drag and Drop</h2>
+            <p>Select and drag text from the paragraph below to the text area:</p>
+            
+            <p id="source-text" style="background: #f0f0f0; padding: 15px; border-radius: 5px;">
+                This is a sample paragraph with draggable text. You can select any part of this text 
+                and drag it to the text area below. The HTML Drag and Drop API supports text transfer 
+                between different elements on the same page or even between different applications.
+            </p>
+            
+            <textarea id="drop-text-area" placeholder="Drop text here..." 
+                      style="width: 100%; height: 100px; padding: 10px; border-radius: 5px;"></textarea>
+            
+            <button onclick="clearTextArea()">Clear Text Area</button>
+        </div>
+    </div>
+
+    <script>
+        // Global variables
+        let draggedElement = null;
+        let draggedData = null;
+
+        // Demo 1: Basic Drag and Drop Implementation
+        
+        // Add event listeners to draggable items
+        document.querySelectorAll('.draggable-item').forEach(item => {
+            // Drag start event - fired when dragging begins
+            item.addEventListener('dragstart', function(e) {
+                draggedElement = this;
+                draggedData = this.dataset.item;
+                
+                // Store data in DataTransfer object
+                e.dataTransfer.setData('text/plain', draggedData);
+                e.dataTransfer.effectAllowed = 'move';
+                
+                // Add visual feedback
+                this.classList.add('dragging');
+                
+                console.log('Drag started:', draggedData);
+            });
+            
+            // Drag end event - fired when dragging ends
+            item.addEventListener('dragend', function(e) {
+                // Remove visual feedback
+                this.classList.remove('dragging');
+                console.log('Drag ended');
+            });
+        });
+
+        // Add event listeners to drop zones
+        document.querySelectorAll('.drop-zone').forEach(zone => {
+            // Drag over event - must be prevented to allow drop
+            zone.addEventListener('dragover', function(e) {
+                e.preventDefault(); // This is crucial for allowing drop
+                e.dataTransfer.dropEffect = 'move';
+            });
+            
+            // Drag enter event - fired when dragged item enters drop zone
+            zone.addEventListener('dragenter', function(e) {
+                e.preventDefault();
+                this.classList.add('drag-over');
+                console.log('Drag entered zone:', this.dataset.zone);
+            });
+            
+            // Drag leave event - fired when dragged item leaves drop zone
+            zone.addEventListener('dragleave', function(e) {
+                // Only remove class if we're actually leaving the zone
+                if (!this.contains(e.relatedTarget)) {
+                    this.classList.remove('drag-over');
+                }
+            });
+            
+            // Drop event - fired when item is dropped
+            zone.addEventListener('drop', function(e) {
+                e.preventDefault();
+                this.classList.remove('drag-over');
+                
+                // Get the dragged data
+                const data = e.dataTransfer.getData('text/plain');
+                
+                if (draggedElement) {
+                    // Move the dragged element to this zone
+                    this.appendChild(draggedElement);
+                    this.classList.add('has-item');
+                    
+                    // Update the drop zone content
+                    const itemName = draggedElement.textContent;
+                    console.log(`Dropped ${itemName} in ${this.dataset.zone}`);
+                    
+                    // Reset dragged element reference
+                    draggedElement = null;
+                    draggedData = null;
+                }
+            });
+        });
+
+        // Reset boxes to original position
+        function resetBoxes() {
+            const items = document.querySelectorAll('.draggable-item');
+            const container = document.querySelector('.demo-section div');
+            
+            items.forEach(item => {
+                container.appendChild(item);
+            });
+            
+            // Remove has-item class from drop zones
+            document.querySelectorAll('.drop-zone').forEach(zone => {
+                zone.classList.remove('has-item');
+            });
+        }
+
+        // Demo 2: File Drag and Drop Implementation
+        
+        const fileDropZone = document.getElementById('fileDropZone');
+        const fileInput = document.getElementById('fileInput');
+        const fileInfo = document.getElementById('file-info');
+
+        // File drop zone events
+        fileDropZone.addEventListener('dragover', function(e) {
+            e.preventDefault();
+            e.dataTransfer.dropEffect = 'copy';
+            this.classList.add('drag-over');
+        });
+
+        fileDropZone.addEventListener('dragleave', function(e) {
+            if (!this.contains(e.relatedTarget)) {
+                this.classList.remove('drag-over');
+            }
+        });
+
+        fileDropZone.addEventListener('drop', function(e) {
+            e.preventDefault();
+            this.classList.remove('drag-over');
+            
+            // Get dropped files
+            const files = e.dataTransfer.files;
+            handleFiles(files);
+        });
+
+        // Click to select files
+        fileDropZone.addEventListener('click', function() {
+            fileInput.click();
+        });
+
+        fileInput.addEventListener('change', function(e) {
+            handleFiles(this.files);
+        });
+
+        // Handle dropped or selected files
+        function handleFiles(files) {
+            if (files.length === 0) return;
+            
+            let html = '<h4>Dropped Files:</h4>';
+            
+            Array.from(files).forEach((file, index) => {
+                html += `
+                    <div style="margin: 10px 0; padding: 10px; background: white; border-radius: 5px; border: 1px solid #ddd;">
+                        <strong>File ${index + 1}:</strong> ${file.name}<br>
+                        <strong>Size:</strong> ${formatFileSize(file.size)}<br>
+                        <strong>Type:</strong> ${file.type || 'Unknown'}<br>
+                        <strong>Last Modified:</strong> ${new Date(file.lastModified).toLocaleString()}
+                    </div>
+                `;
+            });
+            
+            fileInfo.innerHTML = html;
+        }
+
+        // Format file size
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+
+        // Clear file information
+        function clearFiles() {
+            fileInfo.innerHTML = '';
+            fileInput.value = '';
+        }
+
+        // Demo 3: Text Drag and Drop Implementation
+        
+        const sourceText = document.getElementById('source-text');
+        const dropTextArea = document.getElementById('drop-text-area');
+
+        // Make source text draggable when selected
+        sourceText.addEventListener('dragstart', function(e) {
+            const selectedText = window.getSelection().toString();
+            if (selectedText) {
+                e.dataTransfer.setData('text/plain', selectedText);
+                console.log('Dragging text:', selectedText);
+            }
+        });
+
+        // Text area drop events
+        dropTextArea.addEventListener('dragover', function(e) {
+            e.preventDefault();
+            e.dataTransfer.dropEffect = 'copy';
+            this.style.backgroundColor = '#e7f3ff';
+        });
+
+        dropTextArea.addEventListener('dragleave', function(e) {
+            this.style.backgroundColor = '';
+        });
+
+        dropTextArea.addEventListener('drop', function(e) {
+            e.preventDefault();
+            this.style.backgroundColor = '';
+            
+            // Get dropped text
+            const droppedText = e.dataTransfer.getData('text/plain');
+            
+            if (droppedText) {
+                // Insert text at cursor position or append
+                const cursorPos = this.selectionStart;
+                const textBefore = this.value.substring(0, cursorPos);
+                const textAfter = this.value.substring(this.selectionEnd);
+                
+                this.value = textBefore + droppedText + textAfter;
+                
+                // Set cursor position after inserted text
+                this.selectionStart = this.selectionEnd = cursorPos + droppedText.length;
+                this.focus();
+                
+                console.log('Text dropped:', droppedText);
+            }
+        });
+
+        // Clear text area
+        function clearTextArea() {
+            dropTextArea.value = '';
+        }
+
+        // Prevent default drag behavior on the entire page
+        document.addEventListener('dragover', function(e) {
+            e.preventDefault();
+        });
+
+        document.addEventListener('drop', function(e) {
+            e.preventDefault();
+        });
+
+        console.log('Drag and Drop API demo loaded successfully!');
+    </script>
+</body>
+</html>

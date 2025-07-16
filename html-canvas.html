@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HTML Canvas</title>
+</head>
+<body>
+    <h1>HTML Canvas</h1>
+    <p>The HTML &lt;canvas&gt; element is used to draw graphics via JavaScript.</p>
+    
+    <h2>Basic Canvas</h2>
+    <canvas id="myCanvas" width="300" height="150" style="border:1px solid #000;"></canvas>
+    
+    <h2>Canvas with Shapes</h2>
+    <canvas id="shapesCanvas" width="400" height="200" style="border:1px solid #000;"></canvas>
+    
+    <script>
+        // Basic canvas drawing
+        const canvas = document.getElementById('myCanvas');
+        const ctx = canvas.getContext('2d');
+        
+        // Draw rectangle
+        ctx.fillStyle = '#FF0000';
+        ctx.fillRect(20, 20, 150, 100);
+        
+        // Draw text
+        ctx.font = '20px Arial';
+        ctx.fillStyle = '#000';
+        ctx.fillText('Hello Canvas!', 50, 60);
+        
+        // Shapes canvas
+        const shapesCanvas = document.getElementById('shapesCanvas');
+        const ctx2 = shapesCanvas.getContext('2d');
+        
+        // Circle
+        ctx2.beginPath();
+        ctx2.arc(100, 75, 50, 0, 2 * Math.PI);
+        ctx2.fillStyle = '#0000FF';
+        ctx2.fill();
+        
+        // Line
+        ctx2.beginPath();
+        ctx2.moveTo(200, 50);
+        ctx2.lineTo(350, 150);
+        ctx2.strokeStyle = '#00FF00';
+        ctx2.lineWidth = 3;
+        ctx2.stroke();
+    </script>
+</body>
+</html>
