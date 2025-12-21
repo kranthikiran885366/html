@@ -1,5 +1,8 @@
 # Usage Examples
 
+For API documentation, see [API-DOCS.md](API-DOCS.md). For setup and contributing, see [SETUP.md](SETUP.md).
+
+
 ## Web Storage Examples
 
 ### User Preferences

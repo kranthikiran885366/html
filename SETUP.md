@@ -1,5 +1,7 @@
 # Setup Guide
 
+For a full project overview, see [README.md](README.md). For API usage, see [API-DOCS.md](API-DOCS.md). For code samples, see [EXAMPLES.md](EXAMPLES.md).
+
 ## Requirements
 
 - Modern web browser (Chrome 60+, Firefox 55+, Safari 12+, Edge 79+)
@@ -52,13 +54,16 @@ chmod 644 *.html *.css
 ## Development
 
 ### Adding New Demos
-1. Create new HTML file
+1. Create a new HTML file for your demo.
 2. Include base CSS: `<link rel="stylesheet" href="style.css">`
-3. Follow existing code patterns
-4. Update README.md
+3. Follow existing code and folder structure.
+4. Update [README.md](README.md) and [EXAMPLES.md](EXAMPLES.md) with your new demo.
 
 ### Code Style
 - Use ES6+ features
-- Include error handling
-- Add progress indicators
-- Responsive design
+- Include error handling and comments
+- Add progress indicators where needed
+- Ensure responsive design
+
+### Contributing
+Contributions are welcome! Please fork the repository, create a feature branch, and submit a pull request. For major changes, open an issue first to discuss what you would like to change.

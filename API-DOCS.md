@@ -1,5 +1,7 @@
 # API Documentation
 
+For setup instructions, see [SETUP.md](SETUP.md). For project overview, see [README.md](README.md). For code samples, see [EXAMPLES.md](EXAMPLES.md).
+
 ## Web Storage API
 
 ### localStorage Methods
@@ -82,3 +84,7 @@ element.addEventListener('drop', (e) => {
     const files = e.dataTransfer.files;
 });
 ```
+
+---
+
+For more API usage examples, see [EXAMPLES.md](EXAMPLES.md).
